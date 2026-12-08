@@ -429,56 +429,58 @@ val Palette.zedTheme: ZedTheme get() = ZedTheme(
                     player(diffAddStripe),
                 ),
 
-                syntax = ZedSyntax(
-                    attribute             = token(annotationNamedAtt),
-                    boolean               = token(keyword),
-                    comment               = token(comment, fontStyle = "italic"),
-                    commentDoc            = token(javadoc, fontStyle = "italic"),
-                    constant              = token(constantField, fontStyle = "italic"),
-                    constructor           = token(functionDecl),
-                    embedded              = token(fg), // injected/embedded language strings
-                    emphasis              = token(keyword, fontStyle = "italic"), // markdown italics
-                    emphasisStrong        = token(keyword, fontWeight = 700), // markdown bold
-                    enum                  = token(constantField),
-                    function              = token(functionDecl),
-                    hint                  = token(textMuted), // inlay hints
-                    keyword               = token(keyword),
-                    label                 = token(number),
-                    linkText              = token(string, fontStyle = "italic"),
-                    linkUri               = token(keyword),
-                    namespace             = token(fg),
-                    number                = token(number),
-                    operator              = token(operator),
-                    predictive            = token(textPlaceholder, fontStyle = "italic"), // AI nonsense
-                    preproc               = token(annotation),
-                    primary               = token(fg), // same as foreground probably
-                    property              = token(fg),
-                    punctuation           = token(punctuation),
-                    punctuationBracket    = token(parens),
-                    punctuationDelimiter  = token(punctuation),
-                    punctuationListMarker = token(keyword),
-                    punctuationMarkup     = token(keyword),
-                    punctuationSpecial    = token(stringEscape),
-                    selector              = token(keyword), // CSS selectors
-                    selectorPseudo        = token(functionDecl), // CSS pseudo-classes/elements
-                    string                = token(string),
-                    stringEscape          = token(stringEscape),
-                    stringRegex           = token(stringEscape),
-                    stringSpecial         = token(stringEscape),
-                    stringSpecialSymbol   = token(stringEscape),
-                    tag                   = token(keyword),
-                    textLiteral           = token(string), // markdown inline code span/block
-                    title                 = token(functionDecl, fontWeight = 700), // markdown headings
-                    type                  = token(fg),
-                    variable              = token(fg),
-                    variableSpecial       = token(implicitParam),
-                    variant               = token(constantField),
-                    diffPlus              = token(diffAddStripe),
-                    diffMinus             = token(diffDeleteStripe),
-                ),
+                syntax = zedSyntax,
             ),
         ),
     ),
+)
+
+val Palette.zedSyntax: ZedSyntax get() = ZedSyntax(
+    attribute             = token(annotationNamedAtt),
+    boolean               = token(keyword),
+    comment               = token(comment, fontStyle = "italic"),
+    commentDoc            = token(javadoc, fontStyle = "italic"),
+    constant              = token(constantField, fontStyle = "italic"),
+    constructor           = token(functionDecl),
+    embedded              = token(fg), // injected/embedded language strings
+    emphasis              = token(keyword, fontStyle = "italic"), // markdown italics
+    emphasisStrong        = token(keyword, fontWeight = 700), // markdown bold
+    enum                  = token(constantField),
+    function              = token(functionDecl),
+    hint                  = token(textMuted), // inlay hints
+    keyword               = token(keyword),
+    label                 = token(number),
+    linkText              = token(string, fontStyle = "italic"),
+    linkUri               = token(keyword),
+    namespace             = token(fg),
+    number                = token(number),
+    operator              = token(operator),
+    predictive            = token(textPlaceholder, fontStyle = "italic"), // AI nonsense
+    preproc               = token(annotation),
+    primary               = token(fg), // same as foreground probably
+    property              = token(fg),
+    punctuation           = token(punctuation),
+    punctuationBracket    = token(parens),
+    punctuationDelimiter  = token(punctuation),
+    punctuationListMarker = token(keyword),
+    punctuationMarkup     = token(keyword),
+    punctuationSpecial    = token(stringEscape),
+    selector              = token(keyword), // CSS selectors
+    selectorPseudo        = token(functionDecl), // CSS pseudo-classes/elements
+    string                = token(string),
+    stringEscape          = token(stringEscape),
+    stringRegex           = token(stringEscape),
+    stringSpecial         = token(stringEscape),
+    stringSpecialSymbol   = token(stringEscape),
+    tag                   = token(keyword),
+    textLiteral           = token(string), // markdown inline code span/block
+    title                 = token(functionDecl, fontWeight = 700), // markdown headings
+    type                  = token(fg),
+    variable              = token(fg),
+    variableSpecial       = token(implicitParam),
+    variant               = token(constantField),
+    diffPlus              = token(diffAddStripe),
+    diffMinus             = token(diffConflictStripe), // red twin of diffAddStripe; the gray stripe reads as unchanged text
 )
 
 @OptIn(ExperimentalSerializationApi::class)

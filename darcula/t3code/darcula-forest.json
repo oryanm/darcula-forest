@@ -47,6 +47,10 @@
     "messageActionHover": "oklch(0.700000 0.150000 128.000)",
     "codeBackground": "oklch(0.260000 0.010000 128.000)",
     "codeForeground": "oklch(0.750000 0.010000 128.000)",
+    "searchMatchBackground": "oklch(0.350000 0.010000 128.000)",
+    "searchMatchForeground": "oklch(0.750000 0.010000 128.000)",
+    "searchMatchActiveBackground": "oklch(0.350000 0.110000 128.000)",
+    "searchMatchActiveForeground": "oklch(0.750000 0.010000 128.000)",
     "sidebar": "oklch(0.270000 0.010000 128.000)",
     "sidebarForeground": "oklch(0.750000 0.010000 128.000)",
     "sidebarMutedForeground": "oklch(0.700000 0.010000 128.000)",
@@ -61,5 +65,153 @@
     "terminalSelection": "oklch(0.350000 0.020000 128.000)",
     "terminalScrollbar": "oklch(0.330000 0.010000 128.000)",
     "terminalScrollbarHover": "oklch(0.350000 0.010000 128.000)"
-  }
+  },
+  "syntax": {
+    "dark": {
+      "attribute": {
+        "color": "#85976f"
+      },
+      "boolean": {
+        "color": "#5f7d31"
+      },
+      "comment": {
+        "color": "#808080",
+        "font_style": "italic"
+      },
+      "comment.doc": {
+        "color": "#6d8c40",
+        "font_style": "italic"
+      },
+      "constant": {
+        "color": "#749f2b",
+        "font_style": "italic"
+      },
+      "constructor": {
+        "color": "#8aab5f"
+      },
+      "embedded": {
+        "color": "#acafa9"
+      },
+      "emphasis": {
+        "color": "#5f7d31",
+        "font_style": "italic"
+      },
+      "emphasis.strong": {
+        "color": "#5f7d31",
+        "font_weight": 700
+      },
+      "enum": {
+        "color": "#749f2b"
+      },
+      "function": {
+        "color": "#8aab5f"
+      },
+      "hint": {
+        "color": "#9ca099"
+      },
+      "keyword": {
+        "color": "#5f7d31"
+      },
+      "label": {
+        "color": "#2a8558"
+      },
+      "link_text": {
+        "color": "#7e7238",
+        "font_style": "italic"
+      },
+      "link_uri": {
+        "color": "#5f7d31"
+      },
+      "namespace": {
+        "color": "#acafa9"
+      },
+      "number": {
+        "color": "#2a8558"
+      },
+      "operator": {
+        "color": "#acafa9"
+      },
+      "predictive": {
+        "color": "#70736d",
+        "font_style": "italic"
+      },
+      "preproc": {
+        "color": "#7e7238"
+      },
+      "primary": {
+        "color": "#acafa9"
+      },
+      "property": {
+        "color": "#acafa9"
+      },
+      "punctuation": {
+        "color": "#5f7d31"
+      },
+      "punctuation.bracket": {
+        "color": "#acafa9"
+      },
+      "punctuation.delimiter": {
+        "color": "#5f7d31"
+      },
+      "punctuation.list_marker": {
+        "color": "#5f7d31"
+      },
+      "punctuation.markup": {
+        "color": "#5f7d31"
+      },
+      "punctuation.special": {
+        "color": "#647b47"
+      },
+      "selector": {
+        "color": "#5f7d31"
+      },
+      "selector.pseudo": {
+        "color": "#8aab5f"
+      },
+      "string": {
+        "color": "#7e7238"
+      },
+      "string.escape": {
+        "color": "#647b47"
+      },
+      "string.regex": {
+        "color": "#647b47"
+      },
+      "string.special": {
+        "color": "#647b47"
+      },
+      "string.special.symbol": {
+        "color": "#647b47"
+      },
+      "tag": {
+        "color": "#5f7d31"
+      },
+      "text.literal": {
+        "color": "#7e7238"
+      },
+      "title": {
+        "color": "#8aab5f",
+        "font_weight": 700
+      },
+      "type": {
+        "color": "#acafa9"
+      },
+      "variable": {
+        "color": "#acafa9"
+      },
+      "variable.special": {
+        "color": "#83af3e"
+      },
+      "variant": {
+        "color": "#749f2b"
+      },
+      "diff.plus": {
+        "color": "#769f36"
+      },
+      "diff.minus": {
+        "color": "#d76a5e"
+      }
+    }
+  },
+  "css": ":root {\n  --color-sky-300: oklch(0.650000 0.060000 128.000);\n  --color-sky-400: oklch(0.650000 0.060000 128.000);\n  --color-sky-500: oklch(0.650000 0.060000 128.000);\n  --color-sky-600: oklch(0.650000 0.060000 128.000);\n  --color-sky-700: oklch(0.650000 0.060000 128.000);\n  --color-blue-300: oklch(0.650000 0.140000 248.000);\n  --color-blue-400: oklch(0.650000 0.140000 248.000);\n  --color-blue-500: oklch(0.650000 0.140000 248.000);\n  --color-blue-600: oklch(0.650000 0.140000 248.000);\n  --color-blue-700: oklch(0.650000 0.140000 248.000);\n  --color-cyan-300: oklch(0.700000 0.110000 158.000);\n  --color-cyan-400: oklch(0.700000 0.110000 158.000);\n  --color-cyan-500: oklch(0.700000 0.110000 158.000);\n  --color-cyan-600: oklch(0.700000 0.110000 158.000);\n  --color-cyan-700: oklch(0.700000 0.110000 158.000);\n  --color-teal-300: oklch(0.550000 0.110000 158.000);\n  --color-teal-400: oklch(0.550000 0.110000 158.000);\n  --color-teal-500: oklch(0.550000 0.110000 158.000);\n  --color-teal-600: oklch(0.550000 0.110000 158.000);\n  --color-teal-700: oklch(0.550000 0.110000 158.000);\n  --color-emerald-300: oklch(0.700000 0.110000 128.000);\n  --color-emerald-400: oklch(0.700000 0.110000 128.000);\n  --color-emerald-500: oklch(0.700000 0.110000 128.000);\n  --color-emerald-600: oklch(0.700000 0.110000 128.000);\n  --color-emerald-700: oklch(0.700000 0.110000 128.000);\n  --color-green-300: oklch(0.550000 0.110000 128.000);\n  --color-green-400: oklch(0.550000 0.110000 128.000);\n  --color-green-500: oklch(0.550000 0.110000 128.000);\n  --color-green-600: oklch(0.550000 0.110000 128.000);\n  --color-green-700: oklch(0.550000 0.110000 128.000);\n  --color-lime-300: oklch(0.700000 0.150000 98.000);\n  --color-lime-400: oklch(0.700000 0.150000 98.000);\n  --color-lime-500: oklch(0.700000 0.150000 98.000);\n  --color-lime-600: oklch(0.700000 0.150000 98.000);\n  --color-lime-700: oklch(0.700000 0.150000 98.000);\n  --color-red-300: oklch(0.550000 0.160000 28.000);\n  --color-red-400: oklch(0.550000 0.160000 28.000);\n  --color-red-500: oklch(0.550000 0.160000 28.000);\n  --color-red-600: oklch(0.550000 0.160000 28.000);\n  --color-red-700: oklch(0.550000 0.160000 28.000);\n  --color-rose-300: oklch(0.650000 0.140000 28.000);\n  --color-rose-400: oklch(0.650000 0.140000 28.000);\n  --color-rose-500: oklch(0.650000 0.140000 28.000);\n  --color-rose-600: oklch(0.650000 0.140000 28.000);\n  --color-rose-700: oklch(0.650000 0.140000 28.000);\n  --color-amber-300: oklch(0.550000 0.050000 98.000);\n  --color-amber-400: oklch(0.550000 0.050000 98.000);\n  --color-amber-500: oklch(0.550000 0.050000 98.000);\n  --color-amber-600: oklch(0.550000 0.050000 98.000);\n  --color-amber-700: oklch(0.550000 0.050000 98.000);\n  --color-zinc-300: oklch(0.700000 0.010000 128.000);\n  --color-zinc-400: oklch(0.700000 0.010000 128.000);\n  --color-zinc-500: oklch(0.700000 0.010000 128.000);\n  --color-zinc-600: oklch(0.700000 0.010000 128.000);\n  --color-zinc-700: oklch(0.700000 0.010000 128.000);\n  --color-gray-300: oklch(0.700000 0.010000 128.000);\n  --color-gray-400: oklch(0.700000 0.010000 128.000);\n  --color-gray-500: oklch(0.700000 0.010000 128.000);\n  --color-gray-600: oklch(0.700000 0.010000 128.000);\n  --color-gray-700: oklch(0.700000 0.010000 128.000);\n}\n"
 }
