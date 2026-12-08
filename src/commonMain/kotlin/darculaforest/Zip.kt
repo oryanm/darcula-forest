@@ -1,64 +1,70 @@
 package darculaforest
 
 fun zip(files: List<GeneratedFile>): ByteArray {
-  val names = files.map { it.path.encodeToByteArray() }
-  val datas = files.map { it.bytes }
-  val crcs = datas.map(::crc32)
-
-  val localSize = names.indices.sumOf { LOCAL_HEADER_LEN + names[it].size + datas[it].size }
-  val centralSize = names.sumOf { CENTRAL_HEADER_LEN + it.size }
+  var offset = 0
+  val entries = files.map { file ->
+    Entry(file.path.encodeToByteArray(), file.bytes, crc32(file.bytes), offset).also { offset += it.localLen }
+  }
+  val localSize = offset
+  val centralSize = entries.sumOf { it.centralLen }
   val out = Writer(ByteArray(localSize + centralSize + EOCD_LEN))
 
-  for (i in names.indices) {
-    out.u32(LOCAL_FILE_HEADER_SIG)
-    out.u16(VERSION_NEEDED)
-    out.u16(GENERAL_PURPOSE_FLAGS)
-    out.u16(METHOD_STORED)
-    out.u16(DOS_TIME)
-    out.u16(DOS_DATE)
-    out.u32(crcs[i])
-    out.u32(datas[i].size)
-    out.u32(datas[i].size)
-    out.u16(names[i].size)
-    out.u16(0)
-    out.bytes(names[i])
-    out.bytes(datas[i])
-  }
-
-  var localOffset = 0
-  for (i in names.indices) {
-    out.u32(CENTRAL_DIR_HEADER_SIG)
-    out.u16(VERSION_MADE_BY)
-    out.u16(VERSION_NEEDED)
-    out.u16(GENERAL_PURPOSE_FLAGS)
-    out.u16(METHOD_STORED)
-    out.u16(DOS_TIME)
-    out.u16(DOS_DATE)
-    out.u32(crcs[i])
-    out.u32(datas[i].size)
-    out.u32(datas[i].size)
-    out.u16(names[i].size)
-    out.u16(0)
-    out.u16(0)
-    out.u16(0)
-    out.u16(0)
-    out.u32(0)
-    out.u32(localOffset)
-    out.bytes(names[i])
-    localOffset += LOCAL_HEADER_LEN + names[i].size + datas[i].size
-  }
-
-  out.u32(END_OF_CENTRAL_DIR_SIG)
-  out.u16(0)
-  out.u16(0)
-  out.u16(files.size)
-  out.u16(files.size)
-  out.u32(centralSize)
-  out.u32(localSize)
-  out.u16(0)
+  for (e in entries) out.localFileHeader(e)
+  for (e in entries) out.centralDirHeader(e)
+  out.endOfCentralDir(entriesOnDisk = entries.size, totalEntries = entries.size, centralSize, centralOffset = localSize)
 
   check(out.pos == out.buf.size) { "internal: zip size mismatch" }
   return out.buf
+}
+
+private class Entry(val name: ByteArray, val data: ByteArray, val crc: UInt, val offset: Int) {
+  val uncompressedSize get() = data.size
+  val compressedSize get() = uncompressedSize
+  val localLen get() = LOCAL_HEADER_LEN + name.size + data.size
+  val centralLen get() = CENTRAL_HEADER_LEN + name.size
+}
+
+private fun Writer.localFileHeader(e: Entry) {
+  u32(LOCAL_FILE_HEADER_SIG)
+  entryFields(e)
+  bytes(e.name)
+  bytes(e.data)
+}
+
+private fun Writer.centralDirHeader(e: Entry) {
+  u32(CENTRAL_DIR_HEADER_SIG)
+  u16(VERSION_MADE_BY)
+  entryFields(e)
+  u16(NO_COMMENT)
+  u16(DISK_0)
+  u16(NO_INTERNAL_ATTRS)
+  u32(NO_EXTERNAL_ATTRS)
+  u32(e.offset)
+  bytes(e.name)
+}
+
+private fun Writer.entryFields(e: Entry) {
+  u16(VERSION_NEEDED)
+  u16(GENERAL_PURPOSE_FLAGS)
+  u16(METHOD_STORED)
+  u16(DOS_TIME)
+  u16(DOS_DATE)
+  u32(e.crc)
+  u32(e.compressedSize)
+  u32(e.uncompressedSize)
+  u16(e.name.size)
+  u16(NO_EXTRA_FIELD)
+}
+
+private fun Writer.endOfCentralDir(entriesOnDisk: Int, totalEntries: Int, centralSize: Int, centralOffset: Int) {
+  u32(END_OF_CENTRAL_DIR_SIG)
+  u16(DISK_0)
+  u16(CENTRAL_DIR_START_DISK)
+  u16(entriesOnDisk)
+  u16(totalEntries)
+  u32(centralSize)
+  u32(centralOffset)
+  u16(NO_COMMENT)
 }
 
 private const val LOCAL_HEADER_LEN = 30
@@ -73,6 +79,13 @@ private const val VERSION_NEEDED = 10            // 1.0 — plain STORED entries
 private const val VERSION_MADE_BY = 20           // upper byte 0 = MS-DOS attrs, lower byte = spec 2.0
 private const val GENERAL_PURPOSE_FLAGS = 0x0800 // bit 11: file names are UTF-8
 private const val METHOD_STORED = 0
+
+private const val NO_EXTRA_FIELD = 0
+private const val NO_COMMENT = 0
+private const val DISK_0 = 0
+private const val CENTRAL_DIR_START_DISK = DISK_0
+private const val NO_INTERNAL_ATTRS = 0
+private const val NO_EXTERNAL_ATTRS = 0
 
 // Fixed MS-DOS timestamp: 1980-01-01 00:00:00 (the earliest representable).
 // date = (year-1980) << 9 | month << 5 | day ; time = hour << 11 | minute << 5 | second/2
