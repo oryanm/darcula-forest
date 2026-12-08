@@ -2,7 +2,8 @@ root = true
 
 [*.{kt,kts}]
 indent_style = space
-indent_size = 4
+indent_size = 2
+ij_continuation_indent_size = 2
 ktlint_code_style = intellij_idea
 # Column-aligned tables (Palette.kt, Zed.kt, ...) are intentional.
 ktlint_standard_no-multi-spaces = disabled

@@ -134,13 +134,13 @@ private val HELIX_BODY = """
 """.trimIndent()
 
 fun Palette.generateHelix(): String {
-    val vars = listOf(
-        editorBg, caretRow, tabBarBg, pageBg, panelBg, gutterBg, selectionBg, searchResultBg,
-        elementHover, elementActive, borderColor, borderVariant, scrollbarThumb, scrollbarTrack,
-        fg, textMuted, fgMuted, textPlaceholder, lineNumber,
-        keyword, functionDecl, constantField, implicitParam, number, string, stringEscape,
-        staticFunc, namedArg, comment, javadoc, todo, error, warningBg, infoBorder, successBorder,
-        diffAddStripe, diffDeleteStripe, diffChangeStripe, diffConflictStripe,
-    )
-    return HELIX_BODY + "\n" + vars.joinToString("\n") { "${it.name} = \"${hex(it)}\"" }
+  val vars = listOf(
+    editorBg, caretRow, tabBarBg, pageBg, panelBg, gutterBg, selectionBg, searchResultBg,
+    elementHover, elementActive, borderColor, borderVariant, scrollbarThumb, scrollbarTrack,
+    fg, textMuted, fgMuted, textPlaceholder, lineNumber,
+    keyword, functionDecl, constantField, implicitParam, number, string, stringEscape,
+    staticFunc, namedArg, comment, javadoc, todo, error, warningBg, infoBorder, successBorder,
+    diffAddStripe, diffDeleteStripe, diffChangeStripe, diffConflictStripe,
+  )
+  return HELIX_BODY + "\n" + vars.joinToString("\n") { "${it.name} = \"${hex(it)}\"" }
 }
