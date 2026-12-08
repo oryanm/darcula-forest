@@ -1,24 +1,25 @@
 package darculaforest
 
 import darculaforest.Expr.Oklch
+import darculaforest.Expr.ScalarVar
 import darculaforest.Expr.Var
 
 sealed interface PaletteEntry
-data class Def(val variable: Var, val comment: String? = null) : PaletteEntry
+data class Def(val variable: Expr.CssVar, val comment: String? = null) : PaletteEntry
 data class Section(val title: String) : PaletteEntry
 data object Blank : PaletteEntry
 
 class Palette(params: ThemeParams = ThemeParams()) {
 
-  val mainHue                  = Var("main-hue",      params.mainHue)
-  val complementaryColorOffset = Var("comp-offset",   params.complementaryColorOffset)
-  val secondaryHue             = Var("secondary-hue", mainHue - complementaryColorOffset)
-  val tertiaryHue              = Var("tertiary-hue",  mainHue + complementaryColorOffset)
-  val baseChroma               = Var("base-chroma",   params.baseChroma)
-  val contrast                 = Var("contrast",      params.contrast)
-  val redHue                   = Var("red-hue",       28.0)
-  val greenHue                 = Var("green-hue",     128.0)
-  val blueHue                  = Var("blue-hue",      248.0)
+  val mainHue                  = ScalarVar("main-hue",      params.mainHue)
+  val complementaryColorOffset = ScalarVar("comp-offset",   params.complementaryColorOffset)
+  val secondaryHue             = ScalarVar("secondary-hue", mainHue - complementaryColorOffset)
+  val tertiaryHue              = ScalarVar("tertiary-hue",  mainHue + complementaryColorOffset)
+  val baseChroma               = ScalarVar("base-chroma",   params.baseChroma)
+  val contrast                 = ScalarVar("contrast",      params.contrast)
+  val redHue                   = ScalarVar("red-hue",       28.0)
+  val greenHue                 = ScalarVar("green-hue",     128.0)
+  val blueHue                  = ScalarVar("blue-hue",      248.0)
 
   val editorBg       = Var("editor-bg",        oklch(0.5 - contrast / 2.0, 0.010, mainHue))
   val caretRow       = Var("caret-row",        oklch(editorBg, l + 0.02, c, h))
@@ -134,18 +135,12 @@ class Palette(params: ThemeParams = ThemeParams()) {
   val successBorder = Var("success-border", oklch(editorBg, l + 0.10, c + 0.03, mainHue))
 }
 
-tailrec fun oklchOf(expr: Expr): Oklch? = when (expr) {
-  is Oklch -> expr
-  is Var -> oklchOf(expr.value)
-  else -> null
+tailrec fun oklchOf(color: Expr.Color): Oklch = when (color) {
+  is Oklch -> color
+  is Var   -> oklchOf(color.value)
 }
 
-fun hexDigits(v: Var) = hexDigits(oklchOf(v) ?: error("'${v.name}' does not resolve to a color"))
+fun hexDigits(v: Var) = hexDigits(oklchOf(v))
 
 fun hex(v: Var, alpha: Double? = null) =
-  hexDigits(
-    alpha
-      ?.let { oklch(from = v, l = l, c = c, h = h, alpha = it) }
-      ?: oklchOf(v)
-      ?: error("'${v.name}' does not resolve to a color"),
-  ).let { "#$it" }
+  hexDigits(alpha?.let { oklch(from = v, l = l, c = c, h = h, alpha = it) } ?: oklchOf(v)).let { "#$it" }

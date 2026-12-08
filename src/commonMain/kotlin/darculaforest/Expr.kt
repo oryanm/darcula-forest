@@ -9,31 +9,55 @@ import kotlin.math.round
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-sealed class Expr {
-  data class Lit(val value: Double) : Expr()
+sealed interface Expr {
+  sealed interface Channel : Expr
 
-  data object Ident : Expr()
+  sealed interface Scalar : Channel
 
-  data class Calc(val lhs: Expr, val op: Op, val rhs: Expr) : Expr()
+  sealed interface Color : Expr
 
-  data class Max(val a: Expr, val b: Expr) : Expr()
+  sealed interface CssVar {
+    val name: String
+  }
 
-  data class Var(val name: String, val value: Expr) : Expr() {
+  sealed interface Arith : Channel {
+    val lhs: Channel
+    val op: Op
+    val rhs: Channel
+  }
+
+  data class Lit(val value: Double) : Scalar
+
+  data object Ident : Channel
+
+  data class Calc(override val lhs: Channel, override val op: Op, override val rhs: Channel) : Arith
+
+  data class ScalarCalc(override val lhs: Scalar, override val op: Op, override val rhs: Scalar) :
+    Arith,
+    Scalar
+
+  data class Max(val a: Scalar, val b: Scalar) : Scalar
+
+  data class ScalarVar(override val name: String, val value: Scalar) :
+    Scalar,
+    CssVar {
     constructor(name: String, value: Double) : this(name, Lit(value))
 
     val resolved: Double get() = eval(value)
 
-    private fun eval(expr: Expr): Double = when (expr) {
-      is Lit   -> expr.value
-      is Var   -> eval(expr.value)
-      is Calc  -> expr.op.apply(eval(expr.lhs), eval(expr.rhs))
-      is Max   -> maxOf(eval(expr.a), eval(expr.b))
-      is Ident -> error("Ident (channel passthrough) not allowed in a Var value")
-      is Oklch -> error("cannot resolve color Var '$name' to a scalar")
+    private fun eval(expr: Scalar): Double = when (expr) {
+      is Lit        -> expr.value
+      is ScalarVar  -> eval(expr.value)
+      is ScalarCalc -> expr.op.apply(eval(expr.lhs), eval(expr.rhs))
+      is Max        -> maxOf(eval(expr.a), eval(expr.b))
     }
   }
 
-  data class Oklch(val from: Var?, val l: Expr, val c: Expr, val h: Expr, val alpha: Expr? = null) : Expr()
+  data class Var(override val name: String, val value: Color) :
+    Color,
+    CssVar
+
+  data class Oklch(val from: Var?, val l: Channel, val c: Channel, val h: Channel, val alpha: Scalar? = null) : Color
 
   enum class Op(val sym: String) {
     Plus("+"),
@@ -49,85 +73,54 @@ sealed class Expr {
       Div   -> l / r
     }
   }
-
-  operator fun plus(d: Double): Expr = addLit(d)
-  operator fun minus(d: Double): Expr = addLit(-d)
-
-  operator fun times(d: Double): Expr {
-    requireAddable()
-    return Calc(this, Op.Mult, Lit(d))
-  }
-
-  operator fun div(d: Double): Expr {
-    requireAddable()
-    require(d != 0.0) { "division by zero" }
-    return Calc(this, Op.Div, Lit(d))
-  }
-
-  operator fun plus(v: Var): Expr {
-    requireAddable()
-    require(v.value !is Oklch) { "cannot add color Var '${v.name}' as operand" }
-    return Calc(this, Op.Plus, v)
-  }
-
-  operator fun minus(v: Var): Expr {
-    requireAddable()
-    require(v.value !is Oklch) { "cannot subtract color Var '${v.name}' as operand" }
-    return Calc(this, Op.Minus, v)
-  }
-
-  private fun requireAddable() {
-    require(this is Ident || this is Calc || (this is Var && value !is Oklch)) {
-      "cannot add/subtract from $this"
-    }
-  }
-
-  private fun addLit(d: Double): Expr {
-    requireAddable()
-    if (d == 0.0) return this
-    return if (d >= 0) {
-      Calc(this, Op.Plus, Lit(d))
-    } else {
-      Calc(this, Op.Minus, Lit(-d))
-    }
-  }
 }
 
-operator fun Double.minus(e: Expr): Expr {
-  require((e is Expr.Var && e.value !is Expr.Oklch) || e is Expr.Calc) { "cannot subtract $e from a literal" }
-  return Expr.Calc(Expr.Lit(this), Expr.Op.Minus, e)
+private fun plusOrMinus(d: Double) = if (d >= 0) Expr.Op.Plus else Expr.Op.Minus
+
+operator fun Expr.Channel.plus(d: Double): Expr.Channel = if (d == 0.0) this else Expr.Calc(this, plusOrMinus(d), Expr.Lit(abs(d)))
+operator fun Expr.Channel.minus(d: Double): Expr.Channel = plus(-d)
+operator fun Expr.Channel.plus(s: Expr.Scalar): Expr.Channel = Expr.Calc(this, Expr.Op.Plus, s)
+operator fun Expr.Channel.minus(s: Expr.Scalar): Expr.Channel = Expr.Calc(this, Expr.Op.Minus, s)
+
+operator fun Expr.Scalar.plus(d: Double): Expr.Scalar = if (d == 0.0) this else Expr.ScalarCalc(this, plusOrMinus(d), Expr.Lit(abs(d)))
+operator fun Expr.Scalar.minus(d: Double): Expr.Scalar = plus(-d)
+operator fun Expr.Scalar.plus(s: Expr.Scalar): Expr.Scalar = Expr.ScalarCalc(this, Expr.Op.Plus, s)
+operator fun Expr.Scalar.minus(s: Expr.Scalar): Expr.Scalar = Expr.ScalarCalc(this, Expr.Op.Minus, s)
+operator fun Expr.Scalar.times(d: Double): Expr.Scalar = Expr.ScalarCalc(this, Expr.Op.Mult, Expr.Lit(d))
+
+operator fun Expr.Scalar.div(d: Double): Expr.Scalar {
+  require(d != 0.0) { "division by zero" }
+  return Expr.ScalarCalc(this, Expr.Op.Div, Expr.Lit(d))
 }
 
-operator fun Double.plus(e: Expr): Expr {
-  require((e is Expr.Var && e.value !is Expr.Oklch) || e is Expr.Calc) { "cannot add $e to a literal" }
-  return Expr.Calc(Expr.Lit(this), Expr.Op.Plus, e)
-}
+operator fun Double.minus(e: Expr.Scalar): Expr.Scalar = Expr.ScalarCalc(Expr.Lit(this), Expr.Op.Minus, e)
+operator fun Double.plus(e: Expr.Scalar): Expr.Scalar = Expr.ScalarCalc(Expr.Lit(this), Expr.Op.Plus, e)
 
-fun max(a: Expr, b: Double): Expr = Expr.Max(a, Expr.Lit(b))
+fun max(a: Expr.Scalar, b: Double): Expr.Scalar = Expr.Max(a, Expr.Lit(b))
 
-val l: Expr = Expr.Ident
-val c: Expr = Expr.Ident
-val h: Expr = Expr.Ident
+val l: Expr.Channel = Expr.Ident
+val c: Expr.Channel = Expr.Ident
+val h: Expr.Channel = Expr.Ident
 
 fun oklch(l: Double, c: Double, h: Double, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, Expr.Lit(l), Expr.Lit(c), Expr.Lit(h), alpha?.let(Expr::Lit))
 
-fun oklch(l: Double, c: Double, h: Expr, alpha: Double? = null): Expr.Oklch =
+fun oklch(l: Double, c: Double, h: Expr.Channel, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, Expr.Lit(l), Expr.Lit(c), h, alpha?.let(Expr::Lit))
 
-fun oklch(l: Expr, c: Double, h: Expr, alpha: Double? = null): Expr.Oklch =
+fun oklch(l: Expr.Channel, c: Double, h: Expr.Channel, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, l, Expr.Lit(c), h, alpha?.let(Expr::Lit))
 
-fun oklch(l: Expr, c: Expr, h: Expr, alpha: Double? = null): Expr.Oklch =
+fun oklch(l: Expr.Channel, c: Expr.Channel, h: Expr.Channel, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, l, c, h, alpha?.let(Expr::Lit))
 
-fun oklch(l: Double, c: Expr, h: Double, alpha: Double? = null): Expr.Oklch =
+fun oklch(l: Double, c: Expr.Channel, h: Double, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, Expr.Lit(l), c, Expr.Lit(h), alpha?.let(Expr::Lit))
 
-fun oklch(l: Double, c: Expr, h: Expr, alpha: Double? = null): Expr.Oklch =
+fun oklch(l: Double, c: Expr.Channel, h: Expr.Channel, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, Expr.Lit(l), c, h, alpha?.let(Expr::Lit))
 
-fun oklch(from: Expr.Var, l: Expr, c: Expr, h: Expr, alpha: Double? = null): Expr.Oklch =
+fun oklch(from: Expr.Var, l: Expr.Channel, c: Expr.Channel, h: Expr.Channel, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(from, l, c, h, alpha?.let(Expr::Lit))
 
 private fun fmtNum(value: Double, precision: Int): String {
@@ -149,61 +142,56 @@ private fun fmtTopLit(v: Double, channel: Char): String = when (channel) {
   else -> error("unknown channel '$channel'")
 }
 
-private fun fmtInside(expr: Expr, channel: Char): String = when (expr) {
-  is Expr.Lit   -> fmtNum(abs(expr.value), calcPrecision(channel))
-  is Expr.Ident -> channel.toString()
-  is Expr.Var   -> "var(--${expr.name})"
-  is Expr.Calc  -> "${fmtOperand(expr.lhs, expr.op, channel)} ${expr.op.sym} ${fmtOperand(expr.rhs, expr.op, channel)}"
-  is Expr.Max   -> "max(${fmtInside(expr.a, channel)}, ${fmtInside(expr.b, channel)})"
-  is Expr.Oklch -> error("Oklch not allowed in channel expression")
+private fun fmtInside(expr: Expr.Channel, channel: Char): String = when (expr) {
+  is Expr.Lit       -> fmtNum(expr.value, calcPrecision(channel))
+  is Expr.Ident     -> channel.toString()
+  is Expr.ScalarVar -> "var(--${expr.name})"
+  is Expr.Arith     -> "${fmtOperand(expr.lhs, expr.op, channel)} ${expr.op.sym} ${fmtOperand(expr.rhs, expr.op, channel, rhs = true)}"
+  is Expr.Max       -> "max(${fmtInside(expr.a, channel)}, ${fmtInside(expr.b, channel)})"
 }
 
-private fun fmtOperand(e: Expr, parentOp: Expr.Op, channel: Char): String {
+private fun fmtOperand(e: Expr.Channel, parentOp: Expr.Op, channel: Char, rhs: Boolean = false): String {
   val s = fmtInside(e, channel)
-  val additive = e is Expr.Calc && (e.op == Expr.Op.Plus || e.op == Expr.Op.Minus)
-  val tight = parentOp == Expr.Op.Mult || parentOp == Expr.Op.Div
+  val additive = e is Expr.Arith && (e.op == Expr.Op.Plus || e.op == Expr.Op.Minus)
+  val tight = parentOp == Expr.Op.Mult || parentOp == Expr.Op.Div || (rhs && parentOp == Expr.Op.Minus)
   return if (additive && tight) "($s)" else s
 }
 
-private fun fmtChannel(expr: Expr, channel: Char): String = when (expr) {
-  is Expr.Lit   -> fmtTopLit(expr.value, channel)
-  is Expr.Ident -> channel.toString()
-  is Expr.Var   -> "var(--${expr.name})"
-  is Expr.Calc  -> "calc(${fmtInside(expr, channel)})"
-  is Expr.Max   -> fmtInside(expr, channel)
-  is Expr.Oklch -> error("Oklch not allowed in channel expression")
+private fun fmtChannel(expr: Expr.Channel, channel: Char): String = when (expr) {
+  is Expr.Lit       -> fmtTopLit(expr.value, channel)
+  is Expr.Ident     -> channel.toString()
+  is Expr.ScalarVar -> "var(--${expr.name})"
+  is Expr.Arith     -> "calc(${fmtInside(expr, channel)})"
+  is Expr.Max       -> fmtInside(expr, channel)
 }
 
-fun fmtL(expr: Expr): String = fmtChannel(expr, 'l')
-fun fmtC(expr: Expr): String = fmtChannel(expr, 'c')
-fun fmtH(expr: Expr): String = fmtChannel(expr, 'h')
+fun fmtL(expr: Expr.Channel): String = fmtChannel(expr, 'l')
+fun fmtC(expr: Expr.Channel): String = fmtChannel(expr, 'c')
+fun fmtH(expr: Expr.Channel): String = fmtChannel(expr, 'h')
 
-private fun fmtAlpha(expr: Expr): String = when (expr) {
-  is Expr.Lit   -> fmtNum(expr.value, 3)
-  is Expr.Var   -> "var(--${expr.name})"
-  is Expr.Calc  -> "calc(${cssOf(expr)})"
-  is Expr.Max   -> cssOf(expr)
-  is Expr.Ident -> error("Ident not allowed in alpha")
-  is Expr.Oklch -> error("Oklch not allowed in alpha")
+private fun fmtAlpha(expr: Expr.Scalar): String = when (expr) {
+  is Expr.Lit        -> fmtNum(expr.value, 3)
+  is Expr.ScalarVar  -> "var(--${expr.name})"
+  is Expr.ScalarCalc -> "calc(${cssOf(expr)})"
+  is Expr.Max        -> cssOf(expr)
 }
 
-fun cssOf(expr: Expr): String = when (expr) {
-  is Expr.Lit   -> fmtNum(expr.value, 3)
+fun cssOf(expr: Expr.Scalar): String = when (expr) {
+  is Expr.Lit        -> fmtNum(expr.value, 3)
+  is Expr.ScalarVar  -> "var(--${expr.name})"
+  is Expr.ScalarCalc -> "calc(${cssOf(expr.lhs)} ${expr.op.sym} ${cssOf(expr.rhs)})"
+  is Expr.Max        -> "max(${cssOf(expr.a)}, ${cssOf(expr.b)})"
+}
 
-  is Expr.Var   -> "var(--${expr.name})"
-
-  is Expr.Calc  -> "calc(${cssOf(expr.lhs)} ${expr.op.sym} ${cssOf(expr.rhs)})"
-
-  is Expr.Max   -> "max(${cssOf(expr.a)}, ${cssOf(expr.b)})"
+fun cssOf(color: Expr.Color): String = when (color) {
+  is Expr.Var   -> "var(--${color.name})"
 
   is Expr.Oklch -> {
-    val head = expr.from?.let { "from var(--${expr.from.name}) " } ?: ""
-    val body = "${fmtL(expr.l)} ${fmtC(expr.c)} ${fmtH(expr.h)}"
-    val tail = expr.alpha?.let { " / ${fmtAlpha(it)}" } ?: ""
+    val head = color.from?.let { "from var(--${color.from.name}) " } ?: ""
+    val body = "${fmtL(color.l)} ${fmtC(color.c)} ${fmtH(color.h)}"
+    val tail = color.alpha?.let { " / ${fmtAlpha(it)}" } ?: ""
     "oklch($head$body$tail)"
   }
-
-  is Expr.Ident -> error("Ident not allowed at top level")
 }
 
 fun hexDigits(oklch: Expr.Oklch): String {
@@ -231,7 +219,7 @@ fun hexDigits(oklch: Expr.Oklch): String {
 }
 
 fun absoluteOklchOf(v: Expr.Var): String {
-  val r = resolveOklch(unwrapOklch(v))
+  val r = resolveOklch(oklchOf(v))
   val tail = r.alpha?.let { " / ${fmtFixed(it, 3)}" } ?: ""
   return "oklch(${fmtFixed(r.l, 6)} ${fmtFixed(r.c, 6)} ${fmtFixed(r.h, 3)}$tail)"
 }
@@ -239,7 +227,7 @@ fun absoluteOklchOf(v: Expr.Var): String {
 private data class ResolvedOklch(val l: Double, val c: Double, val h: Double, val alpha: Double?)
 
 private fun resolveOklch(color: Expr.Oklch): ResolvedOklch {
-  val parent = color.from?.let { resolveOklch(unwrapOklch(it)) }
+  val parent = color.from?.let { resolveOklch(oklchOf(it)) }
   val alpha = color.alpha?.let { resolveChannel(it, parent?.alpha) } ?: parent?.alpha
 
   return ResolvedOklch(
@@ -250,19 +238,12 @@ private fun resolveOklch(color: Expr.Oklch): ResolvedOklch {
   )
 }
 
-private fun unwrapOklch(v: Expr.Var): Expr.Oklch = when (val x = v.value) {
-  is Expr.Oklch -> x
-  is Expr.Var   -> unwrapOklch(x)
-  else          -> error("Var '${v.name}' does not wrap an Oklch")
-}
-
-private fun resolveChannel(expr: Expr, parent: Double?): Double = when (expr) {
-  is Expr.Lit   -> expr.value
-  is Expr.Ident -> parent ?: error("Ident requires parent channel")
-  is Expr.Var   -> expr.resolved
-  is Expr.Calc  -> expr.op.apply(resolveChannel(expr.lhs, parent), resolveChannel(expr.rhs, parent))
-  is Expr.Max   -> maxOf(resolveChannel(expr.a, parent), resolveChannel(expr.b, parent))
-  is Expr.Oklch -> error("Oklch not allowed in channel expression")
+private fun resolveChannel(expr: Expr.Channel, parent: Double?): Double = when (expr) {
+  is Expr.Lit       -> expr.value
+  is Expr.Ident     -> parent ?: error("Ident requires parent channel")
+  is Expr.ScalarVar -> expr.resolved
+  is Expr.Arith     -> expr.op.apply(resolveChannel(expr.lhs, parent), resolveChannel(expr.rhs, parent))
+  is Expr.Max       -> maxOf(resolveChannel(expr.a, parent), resolveChannel(expr.b, parent))
 }
 
 // Defined purely in terms of IEEE multiply + round-half-even, which behave identically on the
