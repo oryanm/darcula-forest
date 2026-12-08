@@ -55,7 +55,7 @@ sealed class Expr {
         fun apply(l: Double, r: Double): Double = when (this) {
             Plus  -> l + r
             Minus -> l - r
-            Mult -> l * r
+            Mult  -> l * r
             Div   -> l / r
         }
     }

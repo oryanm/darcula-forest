@@ -63,24 +63,24 @@ class Palette(params: ThemeParams = ThemeParams()) {
 
     // ── Effects ─────────────────────────────────────────────────────────
 
-    val error            = Var("error",             oklch(keyword, l, c + 0.05, redHue))
-    val warningBg        = Var("warning-bg",        oklch(editorBg, l + 0.2, c + 0.025, secondaryHue))
-    val mutableUnderline = Var("mutable-underline", oklch(keyword, l - 0.15, c, h))
-    val typoUnderline    = Var("typo-underline",    oklch(mutableUnderline, l, c, secondaryHue))
+    val error                   = Var("error",                    oklch(keyword, l, c + 0.05, redHue))
+    val warningBg               = Var("warning-bg",               oklch(editorBg, l + 0.2, c + 0.025, secondaryHue))
+    val mutableUnderline        = Var("mutable-underline",        oklch(keyword, l - 0.15, c, h))
+    val typoUnderline           = Var("typo-underline",           oklch(mutableUnderline, l, c, secondaryHue))
     val deprecatedStrikethrough = Var("deprecated-strikethrough", fg)
-    val matchingBraceFg =   Var("matching-brace-fg", oklch(implicitParam, l, c, secondaryHue))
-    val matchingBraceBg =   Var("matching-brace-bg", oklch(selectionBg, l, c, secondaryHue))
-    val unusedElement =     Var("unused-element", oklch(keyword, l, c - 0.1, h))
-    val unusedElementOpacity = Var("unused-element-opacity", oklch(0.0, 0.0, 0.0, alpha = 0.63)) // editors that fade instead of recolor
+    val matchingBraceFg         = Var("matching-brace-fg",        oklch(implicitParam, l, c, secondaryHue))
+    val matchingBraceBg         = Var("matching-brace-bg",        oklch(selectionBg, l, c, secondaryHue))
+    val unusedElement           = Var("unused-element",           oklch(keyword, l, c - 0.1, h))
+    val unusedElementOpacity    = Var("unused-element-opacity",   oklch(0.0, 0.0, 0.0, alpha = 0.63)) // editors that fade instead of recolor
 
     // ── Comments ────────────────────────────────────────────────────────
 
-    val comment = Var("comment", oklch(keyword, l + 0.05, Expr.Lit(0.0), h))
-    val javadoc = Var("javadoc", oklch(keyword, l + 0.05, c, h))
+    val comment       = Var("comment",         oklch(keyword, l + 0.05, Expr.Lit(0.0), h))
+    val javadoc       = Var("javadoc",         oklch(keyword, l + 0.05, c, h))
     val javadocMarkup = Var("javadoc-markup",  functionDecl)
     val javadocTag    = Var("javadoc-tag",     javadoc)
     val javadocTagVal = Var("javadoc-tag-val", string)
-    val todo    = Var("todo",    oklch(string, l + 0.20, c + 0.09, h))
+    val todo          = Var("todo",            oklch(string, l + 0.20, c + 0.09, h))
 
     // ── Diff ────────────────────────────────────────────────────────────
 
@@ -94,20 +94,20 @@ class Palette(params: ThemeParams = ThemeParams()) {
 
     // ── Editor right side stripe ────────────────────────────────────────
 
-    val searchResultStripe = Var("search-result-stripe", oklch(searchResultBg, l, c + 0.1, h))
-    val todoStripe         = Var("todo-stripe",          oklch(todo, l, c + 0.1, h))
-    val warningStripe      = Var("warning-stripe",       oklch(warningBg, l, c + 0.1, h))
-    val diffDeleteStripe   = Var("diff-delete-stripe",   oklch(diffDelete, l + 0.3, c, h))
-    val diffChangeStripe   = Var("diff-change-stripe",   oklch(diffChange, l + 0.3, c + 0.1, h))
-    val diffAddStripe      = Var("diff-add-stripe",      oklch(diffAdd, l + 0.3, c + 0.1, h))
-    val diffConflictStripe = Var("diff-conflict-stripe", oklch(diffConflict, l + 0.3, c + 0.1, h))
+    val searchResultStripe  = Var("search-result-stripe",  oklch(searchResultBg, l, c + 0.1, h))
+    val todoStripe          = Var("todo-stripe",           oklch(todo, l, c + 0.1, h))
+    val warningStripe       = Var("warning-stripe",        oklch(warningBg, l, c + 0.1, h))
+    val diffDeleteStripe    = Var("diff-delete-stripe",    oklch(diffDelete, l + 0.3, c, h))
+    val diffChangeStripe    = Var("diff-change-stripe",    oklch(diffChange, l + 0.3, c + 0.1, h))
+    val diffAddStripe       = Var("diff-add-stripe",       oklch(diffAdd, l + 0.3, c + 0.1, h))
+    val diffConflictStripe  = Var("diff-conflict-stripe",  oklch(diffConflict, l + 0.3, c + 0.1, h))
     val unusedElementStripe = Var("unused-element-stripe", todoStripe)
 
     // site/index.html backgrounds — also re-used as Zed UI surfaces.
     val pageBg   = Var("page-bg",    oklch(editorBg, l - 0.05, c, h))
     val tabBarBg = Var("tab-bar-bg", oklch(pageBg,   l + 0.01, c, h))
     val gutterBg = Var("gutter-bg",  oklch(editorBg, l + 0.05, c, h))
-    val fgMuted = Var("fg-muted", namedArg)
+    val fgMuted  = Var("fg-muted",   namedArg)
 
     // IntelliJ tab underline — translucent green wash painted over the active tab.
     val underlinedTabBg = Var("underlined-tab-bg", oklch(selectionBg, l - 0.02, c + 0.03, h, alpha = 0.67))

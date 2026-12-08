@@ -46,6 +46,9 @@ tasks.register<JavaExec>("run") {
 tasks.named<Test>("jvmTest") {
     useJUnitPlatform()
     workingDir = rootDir
+    inputs.dir("src")
+        .withPropertyName("alignmentTestSources")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 tasks.register<Copy>("copyJsBundle") {
