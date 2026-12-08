@@ -91,8 +91,6 @@
     padding: 1px 7px;
     border-radius: 5px;
   }
-  #hue-value::after, #comp-offset-value::after { content: "\00b0"; }
-  #comp-offset-value::before { content: "\00b1"; }
   .knobs input[type="range"] {
     width: 100%;
     height: 24px;
@@ -662,30 +660,30 @@
     <div>
       <div class="knob-head">
         <label for="hue-slider" title="OKLCH hue of the main family (60% of the scheme): keywords, backgrounds, foreground">Hue</label>
-        <output id="hue-value" for="hue-slider">128</output>
+        <output id="hue-value" for="hue-slider">128°</output>
       </div>
-      <input id="hue-slider" class="hue-slider" type="range" min="0" max="360" value="128" aria-valuetext="128°" oninput="updateHue(this.value)">
+      <input id="hue-slider" class="hue-slider" type="range" min="0" max="360" value="128" aria-valuetext="128°" oninput="setParams({ h: this.value })">
     </div>
     <div>
       <div class="knob-head">
         <label for="comp-slider" title="Angle of the two analogous complementaries on either side of the main hue (30%): strings at −offset, numbers at +offset">Complementaries</label>
-        <output id="comp-offset-value" for="comp-slider">30</output>
+        <output id="comp-offset-value" for="comp-slider">±30°</output>
       </div>
-      <input id="comp-slider" type="range" min="0" max="180" value="30" aria-valuetext="±30°" oninput="updateCompOffset(this.value)">
+      <input id="comp-slider" type="range" min="0" max="180" value="30" aria-valuetext="±30°" oninput="setParams({ o: this.value })">
     </div>
     <div>
       <div class="knob-head">
         <label for="chroma-slider" title="Base OKLCH chroma every syntax color is derived from; higher values clip sooner (marked * in the palette)">Chroma</label>
         <output id="base-chroma-value" for="chroma-slider">0.110</output>
       </div>
-      <input id="chroma-slider" type="range" min="0" max="0.2" step="0.005" value="0.11" oninput="updateBaseChroma(this.value)">
+      <input id="chroma-slider" type="range" min="0" max="0.2" step="0.005" value="0.11" aria-valuetext="0.110" oninput="setParams({ c: this.value })">
     </div>
     <div>
       <div class="knob-head">
         <label for="contrast-slider" title="Lightness gap between editor background and foreground, centered on L=0.5: bg = 0.5 − contrast/2, fg = bg + contrast">Contrast</label>
         <output id="contrast-value" for="contrast-slider">0.50</output>
       </div>
-      <input id="contrast-slider" type="range" min="0.4" max="0.8" step="0.01" value="0.5" oninput="updateContrast(this.value)">
+      <input id="contrast-slider" type="range" min="0.4" max="0.8" step="0.01" value="0.5" aria-valuetext="0.50" oninput="setParams({ k: this.value })">
     </div>
   </div>
 
@@ -1315,7 +1313,7 @@
     dot.dataset.hue = hue;
     dot.style.setProperty("--p", hue);
     dot.setAttribute("aria-label", "Hue " + hue + "°");
-    dot.onclick = () => setHue(hue);
+    dot.onclick = () => setParams({ h: hue });
     document.getElementById("presets").append(dot);
   }
 
@@ -1421,41 +1419,32 @@
     });
   });
 
-  function updateHue(value) {
-    document.documentElement.style.setProperty("--main-hue", value);
-    document.getElementById("hue-value").textContent = value;
-    document.getElementById("hue-slider").setAttribute("aria-valuetext", value + "\u00b0");
-    for (const dot of document.getElementById("presets").children) dot.setAttribute("aria-pressed", Number(dot.dataset.hue) === Number(value));
+  const KNOBS = {
+    h: { slider: "hue-slider",      readout: "hue-value",         cssVar: "--main-hue",    text: v => v + "\u00b0" },
+    o: { slider: "comp-slider",     readout: "comp-offset-value", cssVar: "--comp-offset", text: v => "\u00b1" + v + "\u00b0" },
+    c: { slider: "chroma-slider",   readout: "base-chroma-value", cssVar: "--base-chroma", text: v => Number(v).toFixed(3) },
+    k: { slider: "contrast-slider", readout: "contrast-value",    cssVar: "--contrast",    text: v => Number(v).toFixed(2) },
+  };
+  const DEFAULTS = Object.fromEntries(Object.entries(KNOBS).map(([k, knob]) => [k, document.getElementById(knob.slider).getAttribute("value")]));
+
+  function setParams(params) {
+    for (const [k, value] of Object.entries(params)) {
+      const knob = KNOBS[k];
+      const slider = document.getElementById(knob.slider);
+      slider.value = value;
+      document.documentElement.style.setProperty(knob.cssVar, slider.value);
+      document.getElementById(knob.readout).textContent = knob.text(slider.value);
+      slider.setAttribute("aria-valuetext", knob.text(slider.value));
+      paintRange(slider);
+    }
+    const hue = Number(document.getElementById("hue-slider").value);
+    for (const dot of document.getElementById("presets").children) dot.setAttribute("aria-pressed", Number(dot.dataset.hue) === hue);
     updateColorCatalog();
     syncHash();
   }
 
-  function setHue(hue) {
-    const slider = document.getElementById("hue-slider");
-    slider.value = hue;
-    slider.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-
-  function updateCompOffset(value) {
-    document.documentElement.style.setProperty("--comp-offset", value);
-    document.getElementById("comp-offset-value").textContent = value;
-    document.getElementById("comp-slider").setAttribute("aria-valuetext", "\u00b1" + value + "\u00b0");
-    updateColorCatalog();
-    syncHash();
-  }
-
-  function updateBaseChroma(value) {
-    document.documentElement.style.setProperty("--base-chroma", value);
-    document.getElementById("base-chroma-value").textContent = Number(value).toFixed(3);
-    updateColorCatalog();
-    syncHash();
-  }
-
-  function updateContrast(value) {
-    document.documentElement.style.setProperty("--contrast", value);
-    document.getElementById("contrast-value").textContent = Number(value).toFixed(2);
-    updateColorCatalog();
-    syncHash();
+  function currentParams() {
+    return Object.fromEntries(Object.entries(KNOBS).map(([k, knob]) => [k, Number(document.getElementById(knob.slider).value)]));
   }
 
   (function setupHueWheel() {
@@ -1465,9 +1454,7 @@
       comp1: document.getElementById("hue-handle-comp1"),
       comp2: document.getElementById("hue-handle-comp2"),
     };
-    const compSlider = document.getElementById("comp-slider");
 
-    const chromaSlider = document.getElementById("chroma-slider");
     const RIM = 0.92;
 
     function readVar(name, fallback) {
@@ -1552,22 +1539,12 @@
     function onDrag(e) {
       const angle = angleFromEvent(e);
       if (dragging === "main") {
-        const newHue = Math.round(angle);
-        updateHue(newHue);
-        document.querySelector(".hue-slider").value = newHue;
         const maxR = wheel.offsetWidth * (RIM / 2);
         const max = readVar("--wheel-max-chroma", 0.2);
-        const sliderMax = chromaSlider ? parseFloat(chromaSlider.max) : 0.2;
-        const step = chromaSlider ? parseFloat(chromaSlider.step) || 0.005 : 0.005;
-        let c = Math.min(1, distFromEvent(e) / maxR) * max;
-        c = Math.min(sliderMax, Math.round(c / step) * step);
-        updateBaseChroma(c.toFixed(3));
-        if (chromaSlider) { chromaSlider.value = c; paintRange(chromaSlider); }
+        setParams({ h: Math.round(angle), c: Math.min(1, distFromEvent(e) / maxR) * max });
       } else {
         const m = readVar("--main-hue", 128);
-        const newOffset = Math.round(Math.min(180, angDist(angle, m)));
-        updateCompOffset(newOffset);
-        if (compSlider) { compSlider.value = newOffset; paintRange(compSlider); }
+        setParams({ o: Math.round(Math.min(180, angDist(angle, m))) });
       }
       refresh();
     }
@@ -1577,43 +1554,33 @@
     new ResizeObserver(refresh).observe(wheel);
   })();
 
-  updateColorCatalog();
-
-  // Browsers also restore <input> values across
-  // reloads / bfcache, so we always re-apply explicitly on load and pageshow.
-  const SLIDERS = { h: "hue-slider", o: "comp-slider", c: "chroma-slider", k: "contrast-slider" };
-  const DEFAULTS = Object.fromEntries(Object.entries(SLIDERS).map(([k, id]) => [k, document.getElementById(id).getAttribute("value")]));
-
   // Fill fraction for the custom track (appearance:none has no native accent fill)
   function paintRange(input) {
     const pct = (input.value - input.min) / (input.max - input.min) * 100;
     input.style.setProperty("--pct", pct.toFixed(2) + "%");
   }
-  document.querySelector(".knobs").addEventListener("input", e => { if (e.target.type === "range") paintRange(e.target); });
 
   function applyParams(params) {
-    for (const [k, id] of Object.entries(SLIDERS)) {
-      const input = document.getElementById(id);
-      input.value = params[k] ?? DEFAULTS[k];
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    }
+    setParams({ ...DEFAULTS, ...params });
   }
   function paramsFromHash() {
     const q = new URLSearchParams(location.hash.slice(1));
     const out = {};
-    for (const k of Object.keys(SLIDERS)) if (q.has(k) && !isNaN(parseFloat(q.get(k)))) out[k] = q.get(k);
+    for (const k of Object.keys(KNOBS)) if (q.has(k) && !isNaN(parseFloat(q.get(k)))) out[k] = q.get(k);
     return out;
   }
   let hashTimer;
   function syncHash() {
     clearTimeout(hashTimer);
     hashTimer = setTimeout(() => {
-      const cur = Object.fromEntries(Object.entries(SLIDERS).map(([k, id]) => [k, document.getElementById(id).value]));
-      const isDefault = Object.keys(SLIDERS).every(k => parseFloat(cur[k]) === parseFloat(DEFAULTS[k]));
+      const cur = currentParams();
+      const isDefault = Object.keys(KNOBS).every(k => cur[k] === parseFloat(DEFAULTS[k]));
       const hash = isDefault ? "" : "#" + new URLSearchParams(cur).toString();
       if (hash !== location.hash) history.replaceState(null, "", location.pathname + location.search + hash);
     }, 150);
   }
+  // Browsers also restore <input> values across
+  // reloads / bfcache, so we always re-apply explicitly on load and pageshow.
   applyParams(paramsFromHash());
   window.addEventListener("pageshow", () => applyParams(paramsFromHash()));
   window.addEventListener("hashchange", () => applyParams(paramsFromHash()));
@@ -1630,20 +1597,11 @@
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
       const step = (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 10 : 1);
-      setHue((Number(document.getElementById("hue-slider").value) + step + 360) % 360);
+      setParams({ h: (Number(document.getElementById("hue-slider").value) + step + 360) % 360 });
     } else if (e.key.toLowerCase() === "d") {
       downloadTheme();
     }
   });
-
-  function currentParams() {
-    return {
-      mainHue: parseFloat(document.getElementById("hue-value").textContent),
-      complementaryColorOffset: parseFloat(document.getElementById("comp-offset-value").textContent),
-      baseChroma: parseFloat(document.getElementById("base-chroma-value").textContent),
-      contrast: parseFloat(document.getElementById("contrast-value").textContent),
-    };
-  }
 
   function saveBlob(blob, name) {
     const url = URL.createObjectURL(blob);
@@ -1658,7 +1616,7 @@
     const api = window["darcula-forest"]?.darculaforest;
     if (!api) { alert("darcula-forest.js not loaded (run ./gradlew copyJsBundle)"); return; }
     const p = currentParams();
-    const text = api.generateFile(link.dataset.file, p.mainHue, p.complementaryColorOffset, p.baseChroma, p.contrast);
+    const text = api.generateFile(link.dataset.file, p.h, p.o, p.c, p.k);
     if (text == null) { alert("Unknown file: " + link.dataset.file); return; }
     saveBlob(new Blob([text], { type: "text/plain" }), link.dataset.file.split("/").pop());
   }
@@ -1672,7 +1630,7 @@
       const params = currentParams();
       const api = window["darcula-forest"]?.darculaforest;
       if (!api) throw new Error("darcula-forest.js not loaded (run ./gradlew copyJsBundle)");
-      const bytes = api.generateZip(params.mainHue, params.complementaryColorOffset, params.baseChroma, params.contrast);
+      const bytes = api.generateZip(params.h, params.o, params.c, params.k);
       saveBlob(new Blob([bytes], { type: "application/zip" }), "darcula-forest.zip");
     } catch (err) {
       alert(`Download failed: ${err.message}`);
