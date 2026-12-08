@@ -13,7 +13,6 @@ class ZipTest {
     GeneratedFile("empty", "") +
     GeneratedFile("bin/noise.bin", ByteArray(4099) { (it * 131 + 17).toByte() })
 
-  /** java.util.zip reads via the central directory and checks every CRC, so this validates the whole structure. */
   @Test
   fun `archive round-trips through ZipFile`() {
     val path = Files.createTempFile("darcula-forest-", ".zip")

@@ -1,7 +1,6 @@
 package darculaforest
 
 // Hex colors must be double-quoted in gitconfig — an unquoted # starts a comment.
-// Style strings: first color = fg, second = bg; `syntax` keeps delta's syntax highlighting as fg.
 fun Palette.generateDelta() = """
     # Darcula Forest — theme for delta (https://github.com/dandavison/delta)
     #

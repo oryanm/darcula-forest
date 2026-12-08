@@ -1,6 +1,5 @@
 package darculaforest
 
-// Newest --color names used: sectional list-*/input-*/header-* (0.58), ghost (0.61), footer-* (0.63).
 fun Palette.generateFzf() = $$"""
     # Darcula Forest — fzf colors (requires fzf >= 0.63)
     export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:+$FZF_DEFAULT_OPTS } \

@@ -2,27 +2,27 @@ package darculaforest
 
 fun Palette.generateFoot() = """
     [colors]
-    background=${hexOf(editorBg)}
-    foreground=${hexOf(fg)}
-    selection-foreground=${hexOf(fg)}
-    selection-background=${hexOf(selectionBg)}
-    urls=${hexOf(keyword)}
+    background=${hexDigits(editorBg)}
+    foreground=${hexDigits(fg)}
+    selection-foreground=${hexDigits(fg)}
+    selection-background=${hexDigits(selectionBg)}
+    urls=${hexDigits(keyword)}
 
-    regular0=${hexOf(termBlack)}
-    regular1=${hexOf(termRed)}
-    regular2=${hexOf(termGreen)}
-    regular3=${hexOf(termYellow)}
-    regular4=${hexOf(termBlue)}
-    regular5=${hexOf(termMagenta)}
-    regular6=${hexOf(termCyan)}
-    regular7=${hexOf(termWhite)}
+    regular0=${hexDigits(termBlack)}
+    regular1=${hexDigits(termRed)}
+    regular2=${hexDigits(termGreen)}
+    regular3=${hexDigits(termYellow)}
+    regular4=${hexDigits(termBlue)}
+    regular5=${hexDigits(termMagenta)}
+    regular6=${hexDigits(termCyan)}
+    regular7=${hexDigits(termWhite)}
 
-    bright0=${hexOf(termBrightBlack)}
-    bright1=${hexOf(termBrightRed)}
-    bright2=${hexOf(termBrightGreen)}
-    bright3=${hexOf(termBrightYellow)}
-    bright4=${hexOf(termBrightBlue)}
-    bright5=${hexOf(termBrightMagenta)}
-    bright6=${hexOf(termBrightCyan)}
-    bright7=${hexOf(termBrightWhite)}
+    bright0=${hexDigits(termBrightBlack)}
+    bright1=${hexDigits(termBrightRed)}
+    bright2=${hexDigits(termBrightGreen)}
+    bright3=${hexDigits(termBrightYellow)}
+    bright4=${hexDigits(termBrightBlue)}
+    bright5=${hexDigits(termBrightMagenta)}
+    bright6=${hexDigits(termBrightCyan)}
+    bright7=${hexDigits(termBrightWhite)}
 """.trimIndent()

@@ -1,7 +1,5 @@
 package darculaforest
 
-// Merge into config.yml, or layer: LG_CONFIG_FILE="$HOME/.config/lazygit/config.yml,<this file>".
-// selectedLineBgColor also covers range selection since v0.40.
 fun Palette.generateLazygit() = """
     # Darcula Forest — lazygit theme
     gui:

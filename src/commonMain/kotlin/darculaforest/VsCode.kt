@@ -6,11 +6,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// ── VS Code color theme ─────────────────────────────────────────────
-// Emitted as a minimal extension: vscode/package.json + vscode/themes/<theme>.json.
-// Workbench colors follow Zed's UI choices (chrome = gutterBg, panels = panelBg);
-// TextMate scopes and semantic tokens follow the IntelliJ/Zed syntax mapping.
-
 @Serializable
 data class VsCodeTheme(
   @SerialName("\$schema") val schema: String,
@@ -34,7 +29,6 @@ private fun token(name: String, vararg scope: String, fg: Var? = null, style: St
 private fun style(fg: Var? = null, style: String? = null) = VsCodeTokenSettings(fg?.let(::hex), style)
 
 private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
-  // Base
   "focusBorder"                to keyword,
   "foreground"                 to fg,
   "disabledForeground"         to textPlaceholder,
@@ -46,7 +40,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "widget.shadow"              to pageBg,
   "sash.hoverBorder"           to keyword,
 
-  // Text
   "textLink.foreground"        to keyword,
   "textLink.activeForeground"  to functionDecl,
   "textPreformat.foreground"   to string,
@@ -56,7 +49,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "textCodeBlock.background"   to injectedLangBg,
   "textSeparator.foreground"   to borderColor,
 
-  // Buttons, inputs, dropdowns
   "button.background"                 to keyword,
   "button.foreground"                 to editorBg,
   "button.hoverBackground"            to functionDecl,
@@ -84,7 +76,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "inputValidation.warningBackground" to warningBg,
   "inputValidation.warningBorder"     to warningBorder,
 
-  // Scrollbar, badge, progress
   "scrollbar.shadow"                 to pageBg,
   "scrollbarSlider.background"       to scrollbarThumb,
   "scrollbarSlider.hoverBackground"  to elementActive,
@@ -93,7 +84,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "badge.foreground"                 to editorBg,
   "progressBar.background"           to keyword,
 
-  // Lists and trees
   "list.activeSelectionBackground"    to selectionBg,
   "list.activeSelectionForeground"    to fg,
   "list.inactiveSelectionBackground"  to elementHover,
@@ -110,7 +100,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "listFilterWidget.noMatchesOutline" to error,
   "tree.indentGuidesStroke"           to borderVariant,
 
-  // Activity bar
   "activityBar.background"           to gutterBg,
   "activityBar.foreground"           to fg,
   "activityBar.inactiveForeground"   to textMuted,
@@ -119,7 +108,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "activityBarBadge.background"      to keyword,
   "activityBarBadge.foreground"      to editorBg,
 
-  // Side bar
   "sideBar.background"               to panelBg,
   "sideBar.foreground"               to fg,
   "sideBar.border"                   to borderColor,
@@ -128,7 +116,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "sideBarSectionHeader.foreground"  to fg,
   "sideBarSectionHeader.border"      to borderVariant,
 
-  // Minimap
   "minimap.background"               to editorBg,
   "minimap.selectionHighlight"       to selectionBg,
   "minimap.findMatchHighlight"       to searchResultStripe,
@@ -138,7 +125,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "minimapGutter.modifiedBackground" to diffChangeStripe,
   "minimapGutter.deletedBackground"  to diffDeleteStripe,
 
-  // Editor groups and tabs
   "editorGroup.border"                 to borderColor,
   "editorGroup.dropBackground"         to selectionBg,
   "editorGroupHeader.tabsBackground"   to panelBg,
@@ -156,7 +142,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "tab.unfocusedInactiveForeground"    to textPlaceholder,
   "tab.lastPinnedBorder"               to borderColor,
 
-  // Editor
   "editor.background"                                   to editorBg,
   "editor.foreground"                                   to fg,
   "editorLineNumber.foreground"                         to lineNumber,
@@ -217,7 +202,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "editorOverviewRuler.infoForeground"                  to diffChangeStripe,
   "editorOverviewRuler.bracketMatchForeground"          to matchingBraceFg,
 
-  // Editor widgets
   "editorWidget.background"                      to panelBg,
   "editorWidget.foreground"                      to fg,
   "editorWidget.border"                          to borderColor,
@@ -239,7 +223,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "debugExceptionWidget.background"              to errorBg,
   "debugExceptionWidget.border"                  to errorBorder,
 
-  // Diff editor
   "diffEditor.insertedTextBackground"         to diffAdd,
   "diffEditor.insertedLineBackground"         to successBg,
   "diffEditor.removedTextBackground"          to diffDelete,
@@ -251,7 +234,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "diffEditorOverview.insertedForeground"     to diffAddStripe,
   "diffEditorOverview.removedForeground"      to diffDeleteStripe,
 
-  // Peek view
   "peekView.border"                           to keyword,
   "peekViewEditor.background"                 to caretRow,
   "peekViewEditor.matchHighlightBackground"   to searchResultBg,
@@ -265,7 +247,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "peekViewTitleLabel.foreground"             to fg,
   "peekViewTitleDescription.foreground"       to textMuted,
 
-  // Merge conflicts
   "merge.currentHeaderBackground"    to successBorder,
   "merge.currentContentBackground"   to successBg,
   "merge.incomingHeaderBackground"   to infoBorder,
@@ -274,7 +255,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "merge.commonContentBackground"    to elementHover,
   "merge.border"                     to borderColor,
 
-  // Panel
   "panel.background"                 to editorBg,
   "panel.border"                     to borderColor,
   "panelTitle.activeBorder"          to keyword,
@@ -283,7 +263,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "panelInput.border"                to borderColor,
   "panelSection.border"              to borderVariant,
 
-  // Status bar
   "statusBar.background"                   to gutterBg,
   "statusBar.foreground"                   to fg,
   "statusBar.border"                       to borderColor,
@@ -304,7 +283,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "statusBarItem.warningBackground"        to todo,
   "statusBarItem.warningForeground"        to editorBg,
 
-  // Title bar, menus, command center
   "titleBar.activeBackground"        to gutterBg,
   "titleBar.activeForeground"        to fg,
   "titleBar.inactiveBackground"      to caretRow,
@@ -324,7 +302,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "commandCenter.activeBackground"   to elementHover,
   "commandCenter.activeForeground"   to fg,
 
-  // Notifications, banner
   "notificationCenter.border"              to borderColor,
   "notificationCenterHeader.background"    to panelBg,
   "notificationCenterHeader.foreground"    to fg,
@@ -340,7 +317,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "banner.foreground"                      to fg,
   "banner.iconForeground"                  to keyword,
 
-  // Extensions, quick picker, keybindings
   "extensionButton.prominentBackground"       to keyword,
   "extensionButton.prominentForeground"       to editorBg,
   "extensionButton.prominentHoverBackground"  to functionDecl,
@@ -361,7 +337,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "keybindingLabel.border"                    to borderColor,
   "keybindingLabel.bottomBorder"              to borderColor,
 
-  // Integrated terminal
   "terminal.background"                         to editorBg,
   "terminal.foreground"                         to fg,
   "terminal.border"                             to borderColor,
@@ -393,7 +368,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "terminal.ansiBrightCyan"                     to termBrightCyan,
   "terminal.ansiBrightWhite"                    to termBrightWhite,
 
-  // Debug
   "debugToolBar.background"                     to panelBg,
   "debugToolBar.border"                         to borderColor,
   "debugIcon.breakpointForeground"              to error,
@@ -429,7 +403,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "editor.inlineValuesForeground"               to textMuted,
   "editor.inlineValuesBackground"               to caretRow,
 
-  // Git decorations
   "gitDecoration.addedResourceForeground"          to diffAddStripe,
   "gitDecoration.modifiedResourceForeground"       to diffChangeStripe,
   "gitDecoration.deletedResourceForeground"        to diffDeleteStripe,
@@ -441,7 +414,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "gitDecoration.conflictingResourceForeground"    to diffConflictStripe,
   "gitDecoration.submoduleResourceForeground"      to namedArg,
 
-  // Settings editor
   "settings.headerForeground"        to fg,
   "settings.modifiedItemIndicator"   to keyword,
   "settings.dropdownBackground"      to panelBg,
@@ -458,14 +430,12 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "settings.headerBorder"            to borderColor,
   "settings.sashBorder"              to borderColor,
 
-  // Breadcrumbs
   "breadcrumb.background"                to editorBg,
   "breadcrumb.foreground"                to textMuted,
   "breadcrumb.focusForeground"           to fg,
   "breadcrumb.activeSelectionForeground" to fg,
   "breadcrumbPicker.background"          to panelBg,
 
-  // Welcome page, charts
   "welcomePage.background"               to editorBg,
   "welcomePage.tileBackground"           to caretRow,
   "welcomePage.tileHoverBackground"      to elementHover,
@@ -481,7 +451,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "charts.green"                         to diffAddStripe,
   "charts.purple"                        to functionDecl,
 
-  // Symbol icons (outline, suggest)
   "symbolIcon.arrayForeground"            to fg,
   "symbolIcon.booleanForeground"          to keyword,
   "symbolIcon.classForeground"            to constantField,
@@ -516,7 +485,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "symbolIcon.unitForeground"             to number,
   "symbolIcon.variableForeground"         to fg,
 
-  // Testing, problems
   "testing.iconFailed"                       to error,
   "testing.iconErrored"                      to error,
   "testing.iconPassed"                       to diffAddStripe,
@@ -535,8 +503,6 @@ private val Palette.workbenchColors: Map<String, Var> get() = linkedMapOf(
   "problemsInfoIcon.foreground"              to diffChangeStripe,
 )
 
-// TextMate scopes. Later rules win, so generic rules come first and the
-// exceptions (string/comment punctuation, `new`/`typeof` operators) follow.
 private val Palette.tokenColors: List<VsCodeTokenColor> get() = listOf(
   token("Comment", "comment", "punctuation.definition.comment", fg = comment, style = "italic"),
   token("Doc comment", "comment.block.documentation", "comment.block.javadoc", fg = javadoc, style = "italic"),
@@ -605,8 +571,6 @@ private val Palette.tokenColors: List<VsCodeTokenColor> get() = listOf(
   token("Log: debug", "token.debug-token", fg = textMuted),
 )
 
-// Semantic tokens refine the TextMate colors where the language server knows more:
-// declarations vs calls, static/readonly members, mutable variables, deprecations.
 private val Palette.semanticTokenColors: Map<String, VsCodeTokenSettings> get() = linkedMapOf(
   "keyword"                  to style(fg = keyword),
   "operator"                 to style(fg = operator),
@@ -661,7 +625,6 @@ private val vsCodeJson = Json {
 
 fun Palette.generateVsCodeTheme(): String = vsCodeJson.encodeToString(VsCodeTheme.serializer(), vsCodeTheme)
 
-/** Minimal extension manifest so the folder can be installed or packaged with `vsce`. */
 val vsCodePackageJson = """
     {
       "name": "darcula-forest",

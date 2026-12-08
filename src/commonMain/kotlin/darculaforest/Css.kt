@@ -21,9 +21,6 @@ fun Palette.generateCss(): String = buildString {
   appendLine("}")
 }
 
-// ── Palette ─────────────────────────────────────────────────────────
-// Ordered list of CSS palette entries.
-
 private val Palette.paletteEntries: List<PaletteEntry> get() = listOf(
   Section("Hues"),
   Def(mainHue),

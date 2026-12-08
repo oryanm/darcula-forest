@@ -4,10 +4,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/**
- * Three or more consecutive lines at one indent that share a separator form a table once any row pads before it.
- * The table's column is where most padded rows put the separator, and every row must reach it. A blank line ends a table, a comment line doesn't.
- */
 class AlignmentTest {
   private val separators = mapOf(
     "->"      to Regex("""\s(?<sep>->)\s"""),
@@ -17,42 +13,54 @@ class AlignmentTest {
     "2nd arg" to Regex("""\w\("[^"]*",\s+(?<sep>\S)"""),
   )
 
-  private class Row(val line: Int, val col: Int, val headEnd: Int)
+  private class Row(val line: Int, val col: Int, val headEnd: Int) {
+    val isPadded get() = col - headEnd > 1
+  }
 
-  private fun tables(lines: List<String>, separator: Regex): List<List<Row>> {
-    val tables = mutableListOf<List<Row>>()
-    var block = mutableListOf<Row>()
+  private val minTableRows = 3
+
+  private fun runsOfRows(lines: List<String>, separator: Regex): List<List<Row>> {
+    val runs = mutableListOf<List<Row>>()
+    var run = mutableListOf<Row>()
     var prevIndent = -1
     lines.forEachIndexed { i, line ->
       val stripped = line.trimStart()
       val indent = line.length - stripped.length
-      if (stripped.startsWith("//") && indent == prevIndent) return@forEachIndexed
+      val isCommentInsideRun = stripped.startsWith("//") && indent == prevIndent
+      if (isCommentInsideRun) return@forEachIndexed
       val isRow = stripped.isNotEmpty() && !stripped.startsWith("//") && !stripped.endsWith("(") && !stripped.endsWith("{")
       val sep = if (isRow) separator.find(line)?.groups?.get("sep") else null
       if (sep == null || indent != prevIndent) {
-        if (block.size >= 3) tables += block
-        block = mutableListOf()
+        runs += run
+        run = mutableListOf()
       }
       if (sep != null) {
         val col = sep.range.first
-        block += Row(i + 1, col, line.substring(0, col).trimEnd().length)
+        run += Row(i + 1, col, line.substring(0, col).trimEnd().length)
       }
       prevIndent = indent
     }
-    if (block.size >= 3) tables += block
-    return tables
+    runs += run
+    return runs
   }
+
+  private fun tables(lines: List<String>, separator: Regex) =
+    runsOfRows(lines, separator).filter { run -> run.size >= minTableRows && run.any { it.isPadded } }
+
+  private fun columnMostPaddedRowsUse(table: List<Row>) =
+    table.filter { it.isPadded }.groupingBy { it.col }.eachCount().entries.sortedBy { it.key }.maxBy { it.value }.key
 
   @Test
   fun `aligned tables stay aligned`() {
     val problems = File("src").walk().filter { it.extension == "kt" }.sorted().flatMap { file ->
       val lines = file.readLines()
       separators.flatMap { (name, separator) ->
-        tables(lines, separator).filter { table -> table.any { it.col - it.headEnd > 1 } }.flatMap { table ->
-          val padded = table.filter { it.col - it.headEnd > 1 }
-          val target = padded.groupingBy { it.col }.eachCount().entries.sortedBy { it.key }.maxBy { it.value }.key
-          table
-            .filter { it.col < target || (it.col > target && it.col - it.headEnd == 1) }
+        tables(lines, separator).flatMap { table ->
+          val target = columnMostPaddedRowsUse(table)
+          val short = table.filter { it.col < target }
+          val overflowing = table.filter { it.col > target && !it.isPadded }
+          (short + overflowing)
+            .sortedBy { it.line }
             .map { "${file.path}:${it.line}: '$name' at column ${it.col + 1}, the table uses ${target + 1}" }
         }
       }

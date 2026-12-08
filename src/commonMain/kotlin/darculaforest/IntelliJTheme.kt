@@ -10,9 +10,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// ── Schema (IntelliJ *.theme.json) ──────────────────────────────────
-// Field ordering here drives JSON key ordering in the output.
-
 @Serializable
 data class IntelliJTheme(
   val name: String,
@@ -200,8 +197,6 @@ data class IntelliJTheme(
     )
   }
 }
-
-// ── Theme construction ─────────────────────────────────────────────
 
 private fun ref(v: Expr.Var) = v.name
 

@@ -4,9 +4,6 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// ── T3 Code theme ───────────────────────────────────────────────────
-// Absolute oklch() values; every entry resolves from a Palette var so the tone matches the editor.
-
 @Serializable
 data class T3CodeTheme(
   val version: Int,
@@ -91,11 +88,11 @@ val Palette.t3CodeTheme: T3CodeTheme get() {
     syntax = mapOf("dark" to zedSyntax),
     // Status pills (Working, Open, Passed) use stock Tailwind hues that no color role reaches.
     css = tailwindRemap(
-      "sky"     to namedArg,       // Working, Connecting
-      "blue"    to diffChangeStripe, // Note callout
+      "sky"     to namedArg,
+      "blue"    to diffChangeStripe,
       "cyan"    to Expr.Var("t3-cyan", oklch(number, l + 0.15, c, h)),
-      "teal"    to number,         // Terminal process running
-      "emerald" to functionDecl,   // Completed, Open, Passed, Approved, Tip callout
+      "teal"    to number,
+      "emerald" to functionDecl,
       "green"   to keyword,
       "lime"    to matchingBraceFg,
       "red"     to error,

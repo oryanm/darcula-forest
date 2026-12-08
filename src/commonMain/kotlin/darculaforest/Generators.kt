@@ -1,8 +1,6 @@
 package darculaforest
 
-/** One file of the theme bundle, relative to darcula/. Bytes are canonical so binary assets and generated text share one type. */
 class GeneratedFile(val path: String, val bytes: ByteArray) {
-  /** UTF-8 view, for the text generators' output (golden diffs, single-file download). */
   val text get() = bytes.decodeToString()
 }
 
@@ -12,7 +10,6 @@ data class ThemeParams(
   val mainHue: Double = 128.0,
   val complementaryColorOffset: Double = 30.0,
   val baseChroma: Double = 0.110,
-  /** Lightness gap between editor background and foreground, centered on L=0.5. */
   val contrast: Double = 0.5,
 )
 

@@ -3,9 +3,6 @@ package darculaforest
 import darculaforest.Expr.Var
 
 // Lua colorscheme for Neovim (>= 0.10 capture names: @markup.*, @module).
-// Classic groups first, then treesitter captures mirroring the Helix/Zed mapping,
-// then diagnostics and float UI. Treesitter captures not set here fall back to
-// their default links into the classic groups.
 
 private sealed interface NvimEntry
 private data class NvimSection(val title: String) : NvimEntry

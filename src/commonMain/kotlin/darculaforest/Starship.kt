@@ -1,6 +1,5 @@
 package darculaforest
 
-// `palette` is a top-level key: it must sit above the first [section] header when merged.
 // Requires starship >= v1.11.0. Starship says 'purple', not 'magenta'; entries can't reference each other.
 fun Palette.generateStarship() = $$"""
     # Darcula Forest — Starship palette

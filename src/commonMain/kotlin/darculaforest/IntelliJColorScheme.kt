@@ -8,8 +8,6 @@ import darculaforest.FontType.BOLD
 import darculaforest.FontType.BOLD_ITALIC
 import darculaforest.FontType.ITALIC
 
-// IntelliJ Color Scheme format
-
 data class IclsColor(val name: String, val ref: Expr.Var)
 
 data class IclsAttr(
@@ -45,7 +43,7 @@ private val Palette.iclsColors get() = listOf(
   IclsColor("BLOCK_TERMINAL_DEFAULT_FOREGROUND", fg),
   IclsColor("CARET_ROW_COLOR",                   caretRow),
   IclsColor("CONSOLE_BACKGROUND_KEY",            editorBg),
-  IclsColor("DOCUMENTATION_COLOR",               docBg), // code documentation tooltip background
+  IclsColor("DOCUMENTATION_COLOR",               docBg),
   IclsColor("FOLDED_TEXT_BORDER_COLOR",          foldedTextBg),
   IclsColor("SELECTION_BACKGROUND",              selectionBg),
   IclsColor("TEARLINE_COLOR",                    tearline),
@@ -167,7 +165,7 @@ private val Palette.iclsAttributes get() = listOf(
 
 fun Palette.generateIcls(): String = buildString {
   fun opt(name: String, value: String, indent: String) = "$indent<option name=\"$name\" value=\"$value\" />"
-  fun hex(v: Expr.Var) = hexOf(v).uppercase()
+  fun hex(v: Expr.Var) = hexDigits(v).uppercase()
 
   appendLine("""<scheme name="Darcula Forest" version="142" parent_scheme="Darcula">""")
 

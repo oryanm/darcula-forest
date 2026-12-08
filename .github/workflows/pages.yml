@@ -37,8 +37,6 @@ jobs:
         run: ./gradlew jsBrowserProductionWebpack copyJsBundle --no-daemon
 
       - name: Assemble _site
-        # site/ is self-contained (copyJsBundle drops darcula-forest.js and
-        # palette.css next to index.html), so it is published as the site root.
         run: |
           rm -rf _site
           cp -R site _site

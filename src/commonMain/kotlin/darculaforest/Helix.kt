@@ -1,7 +1,5 @@
 package darculaforest
 
-// Syntax scopes mirror the Zed mapping (Zed.kt) so the tone matches across editors.
-// [palette] must be the LAST section; entries use the vars' canonical kebab-case names.
 private val HELIX_BODY = """
     # Darcula Forest — Helix theme
     # Install: ~/.config/helix/themes/darcula-forest.toml, then `:theme darcula-forest`

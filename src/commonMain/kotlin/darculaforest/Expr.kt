@@ -9,15 +9,6 @@ import kotlin.math.round
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-// CSS declaration-value grammar, mirrored as a sealed hierarchy.
-// Every palette value is an Expr:
-//   Lit     — number literal (0.55, 0.110, 128)
-//   Ident   — channel passthrough marker (l, c, h inside relative oklch)
-//   Var     — var(--name); the bound value is itself an Expr
-//   Calc    — calc(lhs op rhs)
-//   Max     — max(a, b)
-//   Oklch   — oklch(l c h [/ a]) or oklch(from var(--x) l c h [/ a])
-
 sealed class Expr {
   data class Lit(val value: Double) : Expr()
 
@@ -30,7 +21,6 @@ sealed class Expr {
   data class Var(val name: String, val value: Expr) : Expr() {
     constructor(name: String, value: Double) : this(name, Lit(value))
 
-    /** Numeric resolution — only valid for scalar Vars (Lit / scalar-Var / Calc of those). */
     val resolved: Double get() = eval(value)
 
     private fun eval(expr: Expr): Double = when (expr) {
@@ -103,7 +93,6 @@ sealed class Expr {
   }
 }
 
-/** `0.5 - var(--x)`: a literal on the left of a scalar expression. */
 operator fun Double.minus(e: Expr): Expr {
   require((e is Expr.Var && e.value !is Expr.Oklch) || e is Expr.Calc) { "cannot subtract $e from a literal" }
   return Expr.Calc(Expr.Lit(this), Expr.Op.Minus, e)
@@ -114,15 +103,11 @@ operator fun Double.plus(e: Expr): Expr {
   return Expr.Calc(Expr.Lit(this), Expr.Op.Plus, e)
 }
 
-/** CSS `max(a, b)`: floor an expression at a literal. */
 fun max(a: Expr, b: Double): Expr = Expr.Max(a, Expr.Lit(b))
 
-// Channel identity markers — used like CSS's l, c, h keywords
 val l: Expr = Expr.Ident
 val c: Expr = Expr.Ident
 val h: Expr = Expr.Ident
-
-// ── oklch() factories ─────────────────────────────────────────────
 
 fun oklch(l: Double, c: Double, h: Double, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, Expr.Lit(l), Expr.Lit(c), Expr.Lit(h), alpha?.let(Expr::Lit))
@@ -145,14 +130,11 @@ fun oklch(l: Double, c: Expr, h: Expr, alpha: Double? = null): Expr.Oklch =
 fun oklch(from: Expr.Var, l: Expr, c: Expr, h: Expr, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(from, l, c, h, alpha?.let(Expr::Lit))
 
-// ── Number formatting ─────────────────────────────────────────────
-
 private fun fmtNum(value: Double, precision: Int): String {
   val s = fmtFixed(value, precision)
   return if ('.' in s) s.trimEnd('0').trimEnd('.') else s
 }
 
-// Precision per channel for literal deltas inside calc().
 private fun calcPrecision(channel: Char): Int = when (channel) {
   'l' -> 2
   'c' -> 3
@@ -160,7 +142,6 @@ private fun calcPrecision(channel: Char): Int = when (channel) {
   else -> error("unknown channel '$channel'")
 }
 
-// Top-level literal formatting: lightness as %, hue as int, chroma with 3 decimals.
 private fun fmtTopLit(v: Double, channel: Char): String = when (channel) {
   'l' -> "${(v * 100).roundToInt()}%"
   'c' -> fmtFixed(v, 3)
@@ -177,7 +158,6 @@ private fun fmtInside(expr: Expr, channel: Char): String = when (expr) {
   is Expr.Oklch -> error("Oklch not allowed in channel expression")
 }
 
-// Parenthesize an additive sub-expression under * or / so precedence survives the flattening.
 private fun fmtOperand(e: Expr, parentOp: Expr.Op, channel: Char): String {
   val s = fmtInside(e, channel)
   val additive = e is Expr.Calc && (e.op == Expr.Op.Plus || e.op == Expr.Op.Minus)
@@ -207,9 +187,6 @@ private fun fmtAlpha(expr: Expr): String = when (expr) {
   is Expr.Oklch -> error("Oklch not allowed in alpha")
 }
 
-// ── CSS output for top-level var declarations ─────────────────────
-
-/** Formats the value side of `--name: <value>;`. Dispatches on Expr type. */
 fun cssOf(expr: Expr): String = when (expr) {
   is Expr.Lit   -> fmtNum(expr.value, 3)
 
@@ -229,9 +206,7 @@ fun cssOf(expr: Expr): String = when (expr) {
   is Expr.Ident -> error("Ident not allowed at top level")
 }
 
-// ── Hex computation (oklch → sRGB) ────────────────────────────────
-
-fun hexOf(oklch: Expr.Oklch): String {
+fun hexDigits(oklch: Expr.Oklch): String {
   val resolved = resolveOklch(oklch)
   val hRad = resolved.h * PI / 180.0
   val a = resolved.c * cos(hRad)
@@ -255,9 +230,6 @@ fun hexOf(oklch: Expr.Oklch): String {
   return "$rgb$alpha"
 }
 
-/**
- * Absolute `oklch(L C H [/ a])` with every channel resolved to a number, e.g. `oklch(0.250000 0.010000 128.000)`.
- */
 fun absoluteOklchOf(v: Expr.Var): String {
   val r = resolveOklch(unwrapOklch(v))
   val tail = r.alpha?.let { " / ${fmtFixed(it, 3)}" } ?: ""
@@ -293,7 +265,6 @@ private fun resolveChannel(expr: Expr, parent: Double?): Double = when (expr) {
   is Expr.Oklch -> error("Oklch not allowed in channel expression")
 }
 
-// ── Portable fixed-point formatting ───────────────────────────────
 // Defined purely in terms of IEEE multiply + round-half-even, which behave identically on the
 // JVM and in JS, so the browser build emits exactly the same bytes as `./gradlew run`.
 
@@ -306,7 +277,6 @@ fun fmtFixed(v: Double, decimals: Int): String {
   return (if (scaled < 0) "-" else "") + intPart + frac
 }
 
-/** `%02x` for an 8-bit channel value. */
 fun hex2(v: Int): String {
   require(v in 0..255) { "hex2 expects 0..255, got $v" }
   return v.toString(16).padStart(2, '0')
@@ -319,8 +289,6 @@ private val POW10 = LongArray(10).also {
     p *= 10
   }
 }
-
-// ── Inverse: sRGB hex → oklch (for picking constants from reference hexes) ──
 
 data class OklchValue(val l: Double, val c: Double, val h: Double) {
   override fun toString() = "oklch(${fmtFixed(l * 100, 1)}% ${fmtFixed(c, 3)} ${fmtFixed(h, 1)})"

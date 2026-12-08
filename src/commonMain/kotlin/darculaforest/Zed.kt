@@ -6,9 +6,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.js.JsName
 
-// ── Schema (Zed theme JSON v0.2.0) ──────────────────────────────────
-// Field ordering here drives JSON key ordering in the output.
-
 @Serializable
 data class ZedTheme(
   @SerialName("\$schema") val schema: String,
@@ -26,7 +23,6 @@ data class ZedThemeVariant(
 
 @Serializable
 data class ZedStyle(
-  // Borders
   val border: String,
   @SerialName("border.variant")    val borderVariant: String,
   @SerialName("border.focused")    val borderFocused: String,
@@ -34,7 +30,6 @@ data class ZedStyle(
   @SerialName("border.transparent") val borderTransparent: String,
   @SerialName("border.disabled")   val borderDisabled: String,
 
-  // Surfaces
   @SerialName("elevated_surface.background") val elevatedSurfaceBackground: String,
   @SerialName("surface.background")          val surfaceBackground: String,
   val background: String,
@@ -50,7 +45,6 @@ data class ZedStyle(
   @SerialName("ghost_element.selected")   val ghostElementSelected: String,
   @SerialName("ghost_element.disabled")   val ghostElementDisabled: String,
 
-  // Text & icons
   val text: String,
   @SerialName("text.muted")        val textMuted: String,
   @SerialName("text.placeholder")  val textPlaceholder: String,
@@ -62,7 +56,6 @@ data class ZedStyle(
   @SerialName("icon.placeholder")  val iconPlaceholder: String,
   @SerialName("icon.accent")       val iconAccent: String,
 
-  // Chrome bars
   @SerialName("status_bar.background")           val statusBarBackground: String,
   @SerialName("title_bar.background")            val titleBarBackground: String,
   @SerialName("title_bar.inactive_background")   val titleBarInactiveBackground: String,
@@ -74,14 +67,12 @@ data class ZedStyle(
   @SerialName("search.active_match_background") val searchActiveMatchBackground: String,
   @SerialName("panel.background")                val panelBackground: String,
 
-  // Scrollbar
   @SerialName("scrollbar.thumb.background")       val scrollbarThumbBackground: String,
   @SerialName("scrollbar.thumb.hover_background") val scrollbarThumbHoverBackground: String,
   @SerialName("scrollbar.thumb.border")           val scrollbarThumbBorder: String,
   @SerialName("scrollbar.track.background")       val scrollbarTrackBackground: String,
   @SerialName("scrollbar.track.border")           val scrollbarTrackBorder: String,
 
-  // Editor pane
   @SerialName("editor.foreground")                          val editorForeground: String,
   @SerialName("editor.background")                          val editorBackground: String,
   @SerialName("editor.gutter.background")                   val editorGutterBackground: String,
@@ -97,7 +88,6 @@ data class ZedStyle(
   @SerialName("editor.document_highlight.read_background")  val editorDocumentHighlightReadBackground: String,
   @SerialName("editor.document_highlight.write_background") val editorDocumentHighlightWriteBackground: String,
 
-  // Terminal
   @SerialName("terminal.background")          val terminalBackground: String,
   @SerialName("terminal.foreground")          val terminalForeground: String,
   @SerialName("terminal.bright_foreground")   val terminalBrightForeground: String,
@@ -127,7 +117,6 @@ data class ZedStyle(
   @SerialName("terminal.ansi.bright_white")   val terminalAnsiBrightWhite: String,
   @SerialName("terminal.ansi.dim_white")      val terminalAnsiDimWhite: String,
 
-  // Version control
   @SerialName("link_text.hover")                          val linkTextHover: String,
   @SerialName("version_control.added")                    val versionControlAdded: String,
   @SerialName("version_control.modified")                 val versionControlModified: String,
@@ -137,7 +126,6 @@ data class ZedStyle(
   @SerialName("version_control.conflict_marker.ours")     val versionControlConflictMarkerOurs: String,
   @SerialName("version_control.conflict_marker.theirs")   val versionControlConflictMarkerTheirs: String,
 
-  // Status / diagnostics
   val conflict: String,
   @SerialName("conflict.background")    val conflictBackground: String,
   @SerialName("conflict.border")        val conflictBorder: String,
@@ -248,8 +236,6 @@ data class ZedSyntax(
   @SerialName("diff.minus")               val diffMinus: ZedToken,
 )
 
-// ── Theme construction ─────────────────────────────────────────────
-
 private fun token(v: Expr.Var, fontStyle: String? = null, fontWeight: Int? = null) = ZedToken(hex(v), fontStyle, fontWeight)
 
 private fun player(v: Expr.Var) = ZedPlayer(hex(v), hex(v), hex(v, alpha = 0.24))
@@ -263,7 +249,6 @@ val Palette.zedTheme: ZedTheme get() = ZedTheme(
       name = "Darcula Forest",
       appearance = "dark",
       style = ZedStyle(
-        // Borders
         border             = hex(borderColor),
         borderVariant      = hex(borderVariant),
         borderFocused      = hex(borderFocused),
@@ -271,7 +256,6 @@ val Palette.zedTheme: ZedTheme get() = ZedTheme(
         borderTransparent  = hex(transparent),
         borderDisabled     = hex(borderVariant),
 
-        // Surfaces
         elevatedSurfaceBackground = hex(pageBg),
         surfaceBackground         = hex(pageBg),
         background                = hex(gutterBg),
@@ -287,7 +271,6 @@ val Palette.zedTheme: ZedTheme get() = ZedTheme(
         ghostElementSelected      = hex(selectionBg),
         ghostElementDisabled      = hex(panelBg),
 
-        // Text & icons
         text             = hex(fg),
         textMuted        = hex(textMuted),
         textPlaceholder  = hex(textPlaceholder),
@@ -299,7 +282,6 @@ val Palette.zedTheme: ZedTheme get() = ZedTheme(
         iconPlaceholder  = hex(textMuted),
         iconAccent       = hex(textAccent),
 
-        // Chrome bars
         statusBarBackground         = hex(gutterBg),
         titleBarBackground          = hex(gutterBg),
         titleBarInactiveBackground  = hex(caretRow),
@@ -311,14 +293,12 @@ val Palette.zedTheme: ZedTheme get() = ZedTheme(
         searchActiveMatchBackground = hex(searchResultStripe),
         panelBackground             = hex(panelBg),
 
-        // Scrollbar
         scrollbarThumbBackground       = hex(scrollbarThumb),
         scrollbarThumbHoverBackground  = hex(elementHover),
         scrollbarThumbBorder           = hex(borderVariant),
         scrollbarTrackBackground       = hex(scrollbarTrack),
         scrollbarTrackBorder           = hex(borderVariant),
 
-        // Editor pane
         editorForeground                          = hex(fg),
         editorBackground                          = hex(editorBg),
         editorGutterBackground                    = hex(editorBg),
@@ -334,7 +314,6 @@ val Palette.zedTheme: ZedTheme get() = ZedTheme(
         editorDocumentHighlightReadBackground     = hex(searchResultBg),
         editorDocumentHighlightWriteBackground    = hex(selectionBg),
 
-        // Terminal
         terminalBackground          = hex(editorBg),
         terminalForeground          = hex(fg),
         terminalBrightForeground    = hex(termBrightWhite),
@@ -364,7 +343,6 @@ val Palette.zedTheme: ZedTheme get() = ZedTheme(
         terminalAnsiBrightWhite     = hex(termBrightWhite),
         terminalAnsiDimWhite        = hex(termWhite),
 
-        // Version control
         linkTextHover                       = hex(textAccent),
         versionControlAdded                 = hex(diffAddStripe),
         versionControlModified              = hex(diffChangeStripe),
@@ -374,7 +352,6 @@ val Palette.zedTheme: ZedTheme get() = ZedTheme(
         versionControlConflictMarkerOurs    = hex(diffAdd),
         versionControlConflictMarkerTheirs  = hex(diffConflict),
 
-        // Status / diagnostics
         conflict              = hex(diffConflictStripe),
         conflictBackground    = hex(warningBg),
         conflictBorder        = hex(warningBorder),
@@ -442,12 +419,12 @@ val Palette.zedSyntax: ZedSyntax get() = ZedSyntax(
   commentDoc            = token(javadoc, fontStyle = "italic"),
   constant              = token(constantField, fontStyle = "italic"),
   constructor           = token(functionDecl),
-  embedded              = token(fg), // injected/embedded language strings
-  emphasis              = token(keyword, fontStyle = "italic"), // markdown italics
-  emphasisStrong        = token(keyword, fontWeight = 700), // markdown bold
+  embedded              = token(fg),
+  emphasis              = token(keyword, fontStyle = "italic"),
+  emphasisStrong        = token(keyword, fontWeight = 700),
   enum                  = token(constantField),
   function              = token(functionDecl),
-  hint                  = token(textMuted), // inlay hints
+  hint                  = token(textMuted),
   keyword               = token(keyword),
   label                 = token(number),
   linkText              = token(string, fontStyle = "italic"),
@@ -455,9 +432,9 @@ val Palette.zedSyntax: ZedSyntax get() = ZedSyntax(
   namespace             = token(fg),
   number                = token(number),
   operator              = token(operator),
-  predictive            = token(textPlaceholder, fontStyle = "italic"), // AI nonsense
+  predictive            = token(textPlaceholder, fontStyle = "italic"),
   preproc               = token(annotation),
-  primary               = token(fg), // same as foreground probably
+  primary               = token(fg),
   property              = token(fg),
   punctuation           = token(punctuation),
   punctuationBracket    = token(parens),
@@ -465,22 +442,22 @@ val Palette.zedSyntax: ZedSyntax get() = ZedSyntax(
   punctuationListMarker = token(keyword),
   punctuationMarkup     = token(keyword),
   punctuationSpecial    = token(stringEscape),
-  selector              = token(keyword), // CSS selectors
-  selectorPseudo        = token(functionDecl), // CSS pseudo-classes/elements
+  selector              = token(keyword),
+  selectorPseudo        = token(functionDecl),
   string                = token(string),
   stringEscape          = token(stringEscape),
   stringRegex           = token(stringEscape),
   stringSpecial         = token(stringEscape),
   stringSpecialSymbol   = token(stringEscape),
   tag                   = token(keyword),
-  textLiteral           = token(string), // markdown inline code span/block
-  title                 = token(functionDecl, fontWeight = 700), // markdown headings
+  textLiteral           = token(string),
+  title                 = token(functionDecl, fontWeight = 700),
   type                  = token(fg),
   variable              = token(fg),
   variableSpecial       = token(implicitParam),
   variant               = token(constantField),
   diffPlus              = token(diffAddStripe),
-  diffMinus             = token(diffConflictStripe), // red twin of diffAddStripe; the gray stripe reads as unchanged text
+  diffMinus             = token(diffConflictStripe),
 )
 
 @OptIn(ExperimentalSerializationApi::class)

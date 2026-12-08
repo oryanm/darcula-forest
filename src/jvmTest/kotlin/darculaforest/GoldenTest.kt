@@ -5,10 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/**
- * The committed files under darcula/ are the golden output of the generator.
- * If this fails, either run `./gradlew run` to refresh them, or someone hand-edited a generated file.
- */
 class GoldenTest {
   @Test
   fun `generated output matches committed darcula directory`() {
@@ -30,7 +26,7 @@ class GoldenTest {
   fun `hex roundtrips through oklch`() {
     for (hex in listOf("20231e", "acafa9", "5a792c", "ff0000", "000000", "ffffff")) {
       val o = oklchOfHex(hex)
-      assertEquals(hex, hexOf(oklch(o.l, o.c, o.h)), "roundtrip $hex")
+      assertEquals(hex, hexDigits(oklch(o.l, o.c, o.h)), "roundtrip $hex")
     }
   }
 }

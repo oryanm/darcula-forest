@@ -10,8 +10,6 @@ data object Blank : PaletteEntry
 
 class Palette(params: ThemeParams = ThemeParams()) {
 
-  // ── Hues ────────────────────────────────────────────────────────────
-
   val mainHue                  = Var("main-hue",      params.mainHue)
   val complementaryColorOffset = Var("comp-offset",   params.complementaryColorOffset)
   val secondaryHue             = Var("secondary-hue", mainHue - complementaryColorOffset)
@@ -21,8 +19,6 @@ class Palette(params: ThemeParams = ThemeParams()) {
   val redHue                   = Var("red-hue",       28.0)
   val greenHue                 = Var("green-hue",     128.0)
   val blueHue                  = Var("blue-hue",      248.0)
-
-  // ── Editor ──────────────────────────────────────────────────────────
 
   val editorBg       = Var("editor-bg",        oklch(0.5 - contrast / 2.0, 0.010, mainHue))
   val caretRow       = Var("caret-row",        oklch(editorBg, l + 0.02, c, h))
@@ -36,8 +32,6 @@ class Palette(params: ThemeParams = ThemeParams()) {
   val foldedTextBg = Var("folded-text-bg", searchResultBg)
   val tearline     = Var("tearline",       searchResultBg)
   val templateLang = Var("template-lang",  searchResultBg)
-
-  // ── Syntax ──────────────────────────────────────────────────────────
 
   val keyword       = Var("keyword",           oklch(0.5 + contrast / 10.0, baseChroma, mainHue))
   val functionDecl  = Var("function-decl",     oklch(keyword, l + 0.15, c, h))
@@ -61,8 +55,6 @@ class Palette(params: ThemeParams = ThemeParams()) {
   val annotation         = Var("annotation",           string)
   val annotationNamedAtt = Var("annotation-named-att", namedArg)
 
-  // ── Effects ─────────────────────────────────────────────────────────
-
   val error                   = Var("error",                    oklch(keyword, l, c + 0.05, redHue))
   val warningBg               = Var("warning-bg",               oklch(editorBg, l + 0.2, c + 0.025, secondaryHue))
   val mutableUnderline        = Var("mutable-underline",        oklch(keyword, l - 0.15, c, h))
@@ -71,9 +63,7 @@ class Palette(params: ThemeParams = ThemeParams()) {
   val matchingBraceFg         = Var("matching-brace-fg",        oklch(implicitParam, l, c, secondaryHue))
   val matchingBraceBg         = Var("matching-brace-bg",        oklch(selectionBg, l, c, secondaryHue))
   val unusedElement           = Var("unused-element",           oklch(keyword, l, c - 0.1, h))
-  val unusedElementOpacity    = Var("unused-element-opacity",   oklch(0.0, 0.0, 0.0, alpha = 0.63)) // editors that fade instead of recolor
-
-  // ── Comments ────────────────────────────────────────────────────────
+  val unusedElementOpacity    = Var("unused-element-opacity",   oklch(0.0, 0.0, 0.0, alpha = 0.63))
 
   val comment       = Var("comment",         oklch(keyword, l + 0.05, Expr.Lit(0.0), h))
   val javadoc       = Var("javadoc",         oklch(keyword, l + 0.05, c, h))
@@ -82,17 +72,11 @@ class Palette(params: ThemeParams = ThemeParams()) {
   val javadocTagVal = Var("javadoc-tag-val", string)
   val todo          = Var("todo",            oklch(string, l + 0.20, c + 0.09, h))
 
-  // ── Diff ────────────────────────────────────────────────────────────
-
-  // Tint chroma scales with the base-chroma knob but never fades below a visible floor.
-  // Normalized so the default base-chroma of 0.11 yields the original 0.04.
   val diffChroma   = max(baseChroma * 4.0 / 11.0, 0.02)
   val diffDelete   = Var("diff-delete",   oklch(searchResultBg, l, c, h))
   val diffChange   = Var("diff-change",   oklch(diffDelete, l, diffChroma, blueHue))
   val diffAdd      = Var("diff-add",      oklch(diffDelete, l, diffChroma, greenHue))
   val diffConflict = Var("diff-conflict", oklch(diffDelete, l, diffChroma, redHue))
-
-  // ── Editor right side stripe ────────────────────────────────────────
 
   val searchResultStripe  = Var("search-result-stripe",  oklch(searchResultBg, l, c + 0.1, h))
   val todoStripe          = Var("todo-stripe",           oklch(todo, l, c + 0.1, h))
@@ -103,17 +87,12 @@ class Palette(params: ThemeParams = ThemeParams()) {
   val diffConflictStripe  = Var("diff-conflict-stripe",  oklch(diffConflict, l + 0.3, c + 0.1, h))
   val unusedElementStripe = Var("unused-element-stripe", todoStripe)
 
-  // site/index.html backgrounds — also re-used as Zed UI surfaces.
   val pageBg   = Var("page-bg",    oklch(editorBg, l - 0.05, c, h))
   val tabBarBg = Var("tab-bar-bg", oklch(pageBg,   l + 0.01, c, h))
   val gutterBg = Var("gutter-bg",  oklch(editorBg, l + 0.05, c, h))
   val fgMuted  = Var("fg-muted",   namedArg)
 
-  // IntelliJ tab underline — translucent green wash painted over the active tab.
   val underlinedTabBg = Var("underlined-tab-bg", oklch(selectionBg, l - 0.02, c + 0.03, h, alpha = 0.67))
-
-  // ── Terminal ────────────────────────────────────────────────────────
-  // 16 ANSI slots. Bright variants alias the normal slot unless they need a different value.
 
   val termBlack         = Var("term-black",          editorBg)
   val termRed           = Var("term-red",            string)
@@ -133,9 +112,6 @@ class Palette(params: ThemeParams = ThemeParams()) {
   val termBrightCyan    = Var("term-bright-cyan",    termCyan)
   val termBrightWhite   = Var("term-bright-white",   oklch(fg, l, c + 0.05, h))
 
-  // ── Zed UI ───────────────────────────────────────────────────
-  // colors for Zed's UI surface. Each is derived from editorBg/fg so the tone stays consistent with the code pane
-
   val transparent     = Var("transparent",      oklch(0.0, 0.0, 0.0, 0.0))
   val panelBg         = Var("panel-bg",         caretRow)
   val textMuted       = Var("text-muted",       oklch(fg, l - 0.05, c, h))
@@ -149,9 +125,6 @@ class Palette(params: ThemeParams = ThemeParams()) {
   val scrollbarThumb  = Var("scrollbar-thumb",  oklch(editorBg, l + 0.08, c, h))
   val scrollbarTrack  = Var("scrollbar-track",  oklch(editorBg, l + 0.02, c, h))
 
-  // ── Zed status tints ────────────────────────────────────────────────
-  // Zed renders error/warning/info/success as a triple (fg, bg, border)
-
   val errorBg       = Var("error-bg",       oklch(editorBg, l + 0.04, c + 0.02, redHue))
   val errorBorder   = Var("error-border",   oklch(editorBg, l + 0.10, c + 0.03, redHue))
   val warningBorder = Var("warning-border", oklch(editorBg, l + 0.10, c + 0.03, secondaryHue))
@@ -161,20 +134,16 @@ class Palette(params: ThemeParams = ThemeParams()) {
   val successBorder = Var("success-border", oklch(editorBg, l + 0.10, c + 0.03, mainHue))
 }
 
-// ── Palette Utilities ───────────────────────────────────────────────
-
 tailrec fun oklchOf(expr: Expr): Oklch? = when (expr) {
   is Oklch -> expr
   is Var -> oklchOf(expr.value)
   else -> null
 }
 
-/** Lowercase 6-char hex for a color Var. Errors if the var doesn't resolve to an Oklch. */
-fun hexOf(v: Var) = hexOf(oklchOf(v) ?: error("'${v.name}' does not resolve to a color"))
+fun hexDigits(v: Var) = hexDigits(oklchOf(v) ?: error("'${v.name}' does not resolve to a color"))
 
-/** `#rrggbb[aa]` for a color Var; [alpha] overrides the var's own alpha. */
 fun hex(v: Var, alpha: Double? = null) =
-  hexOf(
+  hexDigits(
     alpha
       ?.let { oklch(from = v, l = l, c = c, h = h, alpha = it) }
       ?: oklchOf(v)

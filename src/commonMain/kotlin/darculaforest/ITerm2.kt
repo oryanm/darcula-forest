@@ -1,23 +1,21 @@
 package darculaforest
 
-// iTerm2 wants sRGB components as 0..1 floats. Derive them from the 8-bit hex so every
-// target shares one quantization step.
 private fun itermColor(key: String, v: Expr.Var): String {
-  val hex = hexOf(v)
-  fun comp(i: Int) = fmtFixed(hex.substring(i, i + 2).toInt(16) / 255.0, 6)
+  val hex = hexDigits(v)
+  fun channel(i: Int) = fmtFixed(hex.substring(i, i + 2).toInt(16) / 255.0, 6)
   return """
     |	<key>$key</key>
     |	<dict>
     |		<key>Alpha Component</key>
     |		<real>1</real>
     |		<key>Blue Component</key>
-    |		<real>${comp(4)}</real>
+    |		<real>${channel(4)}</real>
     |		<key>Color Space</key>
     |		<string>sRGB</string>
     |		<key>Green Component</key>
-    |		<real>${comp(2)}</real>
+    |		<real>${channel(2)}</real>
     |		<key>Red Component</key>
-    |		<real>${comp(0)}</real>
+    |		<real>${channel(0)}</real>
     |	</dict>
   """.trimMargin()
 }

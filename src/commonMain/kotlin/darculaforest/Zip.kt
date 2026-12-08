@@ -1,17 +1,5 @@
 package darculaforest
 
-// ── Minimal ZIP writer ──────────────────────────────────────────────
-// Dependency-free common Kotlin (no java.*, no kotlin.js.*) so it can run
-// on both the JVM and in the browser. Entries are STORED (method 0, no
-// compression), timestamps are fixed, so the output is fully deterministic:
-// the same input always yields the same bytes.
-//
-// Layout (all integers little-endian, per APPNOTE.TXT):
-//   [local file header + name + data] × n
-//   [central directory header + name] × n
-//   end of central directory record
-
-/** Builds a .zip archive containing [files], stored uncompressed. */
 fun zip(files: List<GeneratedFile>): ByteArray {
   val names = files.map { it.path.encodeToByteArray() }
   val datas = files.map { it.bytes }
@@ -29,10 +17,10 @@ fun zip(files: List<GeneratedFile>): ByteArray {
     out.u16(DOS_TIME)
     out.u16(DOS_DATE)
     out.u32(crcs[i])
-    out.u32(datas[i].size)   // compressed size (== uncompressed for STORED)
-    out.u32(datas[i].size)   // uncompressed size
+    out.u32(datas[i].size)
+    out.u32(datas[i].size)
     out.u16(names[i].size)
-    out.u16(0)               // extra field length
+    out.u16(0)
     out.bytes(names[i])
     out.bytes(datas[i])
   }
@@ -50,24 +38,24 @@ fun zip(files: List<GeneratedFile>): ByteArray {
     out.u32(datas[i].size)
     out.u32(datas[i].size)
     out.u16(names[i].size)
-    out.u16(0)               // extra field length
-    out.u16(0)               // file comment length
-    out.u16(0)               // disk number start
-    out.u16(0)               // internal file attributes
-    out.u32(0)               // external file attributes
+    out.u16(0)
+    out.u16(0)
+    out.u16(0)
+    out.u16(0)
+    out.u32(0)
     out.u32(localOffset)
     out.bytes(names[i])
     localOffset += LOCAL_HEADER_LEN + names[i].size + datas[i].size
   }
 
   out.u32(END_OF_CENTRAL_DIR_SIG)
-  out.u16(0)                   // number of this disk
-  out.u16(0)                   // disk where central directory starts
-  out.u16(files.size)          // entries on this disk
-  out.u16(files.size)          // total entries
+  out.u16(0)
+  out.u16(0)
+  out.u16(files.size)
+  out.u16(files.size)
   out.u32(centralSize)
-  out.u32(localSize)           // central directory offset
-  out.u16(0)                   // comment length
+  out.u32(localSize)
+  out.u16(0)
 
   check(out.pos == out.buf.size) { "internal: zip size mismatch" }
   return out.buf
@@ -91,22 +79,17 @@ private const val METHOD_STORED = 0
 private const val DOS_DATE = (0 shl 9) or (1 shl 5) or 1
 private const val DOS_TIME = 0
 
-// ── CRC-32 (IEEE 802.3, reflected polynomial 0xEDB88320) ────────────
-
 private val CRC_TABLE: IntArray = IntArray(256) { n ->
   var c = n
   repeat(8) { c = if (c and 1 != 0) 0xEDB88320.toInt() xor (c ushr 1) else c ushr 1 }
   c
 }
 
-/** CRC-32 of [data], returned as the raw 32 bits in an Int (interpret as unsigned). */
 internal fun crc32(data: ByteArray): Int {
-  var c = -1 // 0xFFFFFFFF
+  var c = -1
   for (b in data) c = CRC_TABLE[(c xor b.toInt()) and 0xFF] xor (c ushr 8)
   return c.inv()
 }
-
-// ── Little-endian writer over a preallocated buffer ─────────────────
 
 private class Writer(val buf: ByteArray) {
   var pos = 0

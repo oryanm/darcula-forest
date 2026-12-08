@@ -15,9 +15,13 @@ class FmtTest {
     assertEquals("0.000", fmtFixed(0.0, 3))
     assertEquals("0.000", fmtFixed(-0.0, 3))
     assertEquals("-0.500", fmtFixed(-0.5, 3))
-    assertEquals("2", fmtFixed(2.5, 0))   // half-to-even
-    assertEquals("4", fmtFixed(3.5, 0))
     assertEquals("0.001", fmtFixed(0.0005 + 0.0001, 3))
+  }
+
+  @Test
+  fun `fixed-point formatting rounds half to even`() {
+    assertEquals("2", fmtFixed(2.5, 0))
+    assertEquals("4", fmtFixed(3.5, 0))
   }
 
   @Test

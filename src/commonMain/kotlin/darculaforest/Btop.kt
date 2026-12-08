@@ -1,7 +1,5 @@
 package darculaforest
 
-// Full key set = the Default_theme map in src/btop_theme.cpp; unknown keys are silently
-// ignored, so the 1.4.6+ proc_* keys are safe on older versions. Empty *_mid = two-color gradient.
 fun Palette.generateBtop() = """
     # Darcula Forest theme for btop++
 
