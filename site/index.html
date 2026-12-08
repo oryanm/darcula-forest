@@ -77,6 +77,7 @@
   .preset:hover { transform: scale(1.15); }
   .preset[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--fg); }
   .knobs { display: flex; flex-direction: column; gap: 14px; }
+  .knobs:not(.ready) { visibility: hidden; }
   .knob-head {
     display: flex;
     justify-content: space-between;
@@ -1579,10 +1580,10 @@
       if (hash !== location.hash) history.replaceState(null, "", location.pathname + location.search + hash);
     }, 150);
   }
-  // Browsers also restore <input> values across
-  // reloads / bfcache, so we always re-apply explicitly on load and pageshow.
   applyParams(paramsFromHash());
-  window.addEventListener("pageshow", () => applyParams(paramsFromHash()));
+  document.querySelector(".knobs").classList.add("ready");
+  // A history load restores the sliders after this script runs.
+  window.addEventListener("pageshow", () => setParams(currentParams()));
   window.addEventListener("hashchange", () => applyParams(paramsFromHash()));
 
   const copyLink = document.getElementById("copy-link");
@@ -1612,9 +1613,13 @@
     URL.revokeObjectURL(url);
   }
 
+  function missingBundleMessage() {
+    return document.readyState === "complete" ? "darcula-forest.js not loaded (run ./gradlew copyJsBundle)" : "darcula-forest.js is still loading, try again in a moment";
+  }
+
   function downloadFile(link) {
     const api = window["darcula-forest"]?.darculaforest;
-    if (!api) { alert("darcula-forest.js not loaded (run ./gradlew copyJsBundle)"); return; }
+    if (!api) { alert(missingBundleMessage()); return; }
     const p = currentParams();
     const text = api.generateFile(link.dataset.file, p.h, p.o, p.c, p.k);
     if (text == null) { alert("Unknown file: " + link.dataset.file); return; }
@@ -1629,7 +1634,7 @@
     try {
       const params = currentParams();
       const api = window["darcula-forest"]?.darculaforest;
-      if (!api) throw new Error("darcula-forest.js not loaded (run ./gradlew copyJsBundle)");
+      if (!api) throw new Error(missingBundleMessage());
       const bytes = api.generateZip(params.h, params.o, params.c, params.k);
       saveBlob(new Blob([bytes], { type: "application/zip" }), "darcula-forest.zip");
     } catch (err) {
