@@ -14,6 +14,8 @@ data class T3CodeTheme(
     val name: String,
     val appearance: String,
     val colors: Map<String, String>,
+    val syntax: Map<String, ZedSyntax>,
+    val css: String,
 )
 
 val Palette.t3CodeTheme: T3CodeTheme get() {
@@ -67,6 +69,10 @@ val Palette.t3CodeTheme: T3CodeTheme get() {
             "messageActionHover"       to c(implicitParam),
             "codeBackground"           to c(injectedLangBg),
             "codeForeground"           to c(fg),
+            "searchMatchBackground"       to c(searchResultBg),
+            "searchMatchForeground"       to c(fg),
+            "searchMatchActiveBackground" to c(searchResultStripe),
+            "searchMatchActiveForeground" to c(fg),
             "sidebar"                  to c(panelBg),
             "sidebarForeground"        to c(fg),
             "sidebarMutedForeground"   to c(textMuted),
@@ -82,8 +88,28 @@ val Palette.t3CodeTheme: T3CodeTheme get() {
             "terminalScrollbar"        to c(scrollbarThumb),
             "terminalScrollbarHover"   to c(elementActive),
         ),
+        syntax = mapOf("dark" to zedSyntax),
+        // Status pills (Working, Open, Passed) use stock Tailwind hues that no color role reaches.
+        css = tailwindRemap(
+            "sky"     to namedArg,       // Working, Connecting
+            "blue"    to diffChangeStripe, // Note callout
+            "cyan"    to Expr.Var("t3-cyan", oklch(number, l + 0.15, c, h)),
+            "teal"    to number,         // Terminal process running
+            "emerald" to functionDecl,   // Completed, Open, Passed, Approved, Tip callout
+            "green"   to keyword,
+            "lime"    to matchingBraceFg,
+            "red"     to error,
+            "rose"    to diffConflictStripe,
+            "amber"   to termYellow,
+            "zinc"    to textMuted,
+            "gray"    to textMuted,
+        ),
     )
 }
+
+private fun tailwindRemap(vararg families: Pair<String, Expr.Var>): String = families
+  .flatMap { (name, v) -> (3..7).map { "  --color-$name-${it}00: ${absoluteOklchOf(v)};" } }
+  .joinToString("\n", prefix = ":root {\n", postfix = "\n}\n")
 
 @OptIn(ExperimentalSerializationApi::class)
 private val t3Json = Json {
