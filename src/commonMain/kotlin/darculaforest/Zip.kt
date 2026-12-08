@@ -11,7 +11,7 @@ fun zip(files: List<GeneratedFile>): ByteArray {
 
   for (e in entries) out.localFileHeader(e)
   for (e in entries) out.centralDirHeader(e)
-  out.endOfCentralDir(entries.size, centralSize, centralOffset = localSize)
+  out.endOfCentralDir(entriesOnDisk = entries.size, totalEntries = entries.size, centralSize, centralOffset = localSize)
 
   check(out.pos == out.buf.size) { "internal: zip size mismatch" }
   return out.buf
@@ -27,7 +27,6 @@ private class Entry(val name: ByteArray, val data: ByteArray, val crc: UInt, val
 private fun Writer.localFileHeader(e: Entry) {
   u32(LOCAL_FILE_HEADER_SIG)
   entryFields(e)
-  u16(NO_EXTRA_FIELD)
   bytes(e.name)
   bytes(e.data)
 }
@@ -36,7 +35,6 @@ private fun Writer.centralDirHeader(e: Entry) {
   u32(CENTRAL_DIR_HEADER_SIG)
   u16(VERSION_MADE_BY)
   entryFields(e)
-  u16(NO_EXTRA_FIELD)
   u16(NO_COMMENT)
   u16(DISK_0)
   u16(NO_INTERNAL_ATTRS)
@@ -55,14 +53,15 @@ private fun Writer.entryFields(e: Entry) {
   u32(e.compressedSize)
   u32(e.uncompressedSize)
   u16(e.name.size)
+  u16(NO_EXTRA_FIELD)
 }
 
-private fun Writer.endOfCentralDir(count: Int, centralSize: Int, centralOffset: Int) {
+private fun Writer.endOfCentralDir(entriesOnDisk: Int, totalEntries: Int, centralSize: Int, centralOffset: Int) {
   u32(END_OF_CENTRAL_DIR_SIG)
   u16(DISK_0)
-  u16(DISK_0)
-  u16(count)
-  u16(count)
+  u16(CENTRAL_DIR_START_DISK)
+  u16(entriesOnDisk)
+  u16(totalEntries)
   u32(centralSize)
   u32(centralOffset)
   u16(NO_COMMENT)
@@ -84,6 +83,7 @@ private const val METHOD_STORED = 0
 private const val NO_EXTRA_FIELD = 0
 private const val NO_COMMENT = 0
 private const val DISK_0 = 0
+private const val CENTRAL_DIR_START_DISK = DISK_0
 private const val NO_INTERNAL_ATTRS = 0
 private const val NO_EXTERNAL_ATTRS = 0
 
