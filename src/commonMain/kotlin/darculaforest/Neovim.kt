@@ -71,7 +71,7 @@ private val Palette.nvimHighlights: List<NvimEntry> get() = listOf(
   Hl("DiffChange", bg = diffChange),
   Hl("DiffText",   bg = diffChange, bold = true),
   Hl("Added",      fg = diffAddStripe),
-  Hl("Removed",    fg = diffDeleteStripe),
+  Hl("Removed",    fg = diffConflictStripe),
   Hl("Changed",    fg = diffChangeStripe),
 
   NvimSection("Spelling"),
@@ -148,7 +148,7 @@ private val Palette.nvimHighlights: List<NvimEntry> get() = listOf(
   Hl("@markup.quote",          fg = comment, italic = true),
   Hl("@markup.raw",            fg = string),
   Hl("@diff.plus",             fg = diffAddStripe),
-  Hl("@diff.minus",            fg = diffDeleteStripe),
+  Hl("@diff.minus",            fg = diffConflictStripe),
   Hl("@diff.delta",            fg = diffChangeStripe),
 
   NvimSection("Diagnostics"),

@@ -63,7 +63,7 @@ hl('DiffDelete',               { fg = '#70736d', bg = '#393c36' })
 hl('DiffChange',               { bg = '#2a3c4f' })
 hl('DiffText',                 { bg = '#2a3c4f', bold = true })
 hl('Added',                    { fg = '#769f36' })
-hl('Removed',                  { fg = '#8d908a' })
+hl('Removed',                  { fg = '#d76a5e' })
 hl('Changed',                  { fg = '#3d94e0' })
 
 -- ── Spelling ──────────────────────────────────────────────────────
@@ -140,7 +140,7 @@ hl('@markup.link.label',       { fg = '#85976f' })
 hl('@markup.quote',            { fg = '#808080', italic = true })
 hl('@markup.raw',              { fg = '#7e7238' })
 hl('@diff.plus',               { fg = '#769f36' })
-hl('@diff.minus',              { fg = '#8d908a' })
+hl('@diff.minus',              { fg = '#d76a5e' })
 hl('@diff.delta',              { fg = '#3d94e0' })
 
 -- ── Diagnostics ───────────────────────────────────────────────────

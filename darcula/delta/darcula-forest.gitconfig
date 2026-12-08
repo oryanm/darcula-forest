@@ -45,7 +45,7 @@
     line-numbers-right-format = "{np:>4} │ "
     line-numbers-left-style = "#545651"
     line-numbers-right-style = "#545651"
-    line-numbers-minus-style = "#8d908a"
+    line-numbers-minus-style = "#d76a5e"
     line-numbers-plus-style = "#769f36"
     line-numbers-zero-style = "#545651"
 
