@@ -10,7 +10,10 @@ fun Palette.generateCss(): String = buildString {
       }
 
       is Def -> {
-        val value = cssOf(entry.variable.value)
+        val value = when (val v = entry.variable) {
+          is Expr.ScalarVar -> cssOf(v.value)
+          is Expr.Var       -> cssOf(v.value)
+        }
         val comment = entry.comment?.let { " /* $it */" } ?: ""
         appendLine("    --${entry.variable.name}: $value;$comment")
       }
