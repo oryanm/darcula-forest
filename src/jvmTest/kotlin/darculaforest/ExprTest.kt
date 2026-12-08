@@ -20,4 +20,11 @@ class ExprTest {
     assertEquals("calc(l - (var(--k) + 0.1))", fmtL(l - (k + 0.1)))
     assertEquals("calc(0.5 - (var(--k) + 0.1))", fmtL(0.5 - (k + 0.1)))
   }
+
+  @Test
+  fun `dividing by a product or quotient keeps its parentheses`() {
+    assertEquals("calc(var(--k) / (var(--k) * 2))", fmtH(Expr.ScalarCalc(k, Expr.Op.Div, k * 2.0)))
+    assertEquals("calc(var(--k) / (var(--k) / 2))", fmtH(Expr.ScalarCalc(k, Expr.Op.Div, k / 2.0)))
+    assertEquals("calc(var(--k) * 2 / 4)", fmtH(k * 2.0 / 4.0))
+  }
 }

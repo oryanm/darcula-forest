@@ -105,19 +105,19 @@ val h: Expr.Channel = Expr.Ident
 fun oklch(l: Double, c: Double, h: Double, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, Expr.Lit(l), Expr.Lit(c), Expr.Lit(h), alpha?.let(Expr::Lit))
 
-fun oklch(l: Double, c: Double, h: Expr.Channel, alpha: Double? = null): Expr.Oklch =
+fun oklch(l: Double, c: Double, h: Expr.Scalar, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, Expr.Lit(l), Expr.Lit(c), h, alpha?.let(Expr::Lit))
 
-fun oklch(l: Expr.Channel, c: Double, h: Expr.Channel, alpha: Double? = null): Expr.Oklch =
+fun oklch(l: Expr.Scalar, c: Double, h: Expr.Scalar, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, l, Expr.Lit(c), h, alpha?.let(Expr::Lit))
 
-fun oklch(l: Expr.Channel, c: Expr.Channel, h: Expr.Channel, alpha: Double? = null): Expr.Oklch =
+fun oklch(l: Expr.Scalar, c: Expr.Scalar, h: Expr.Scalar, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, l, c, h, alpha?.let(Expr::Lit))
 
-fun oklch(l: Double, c: Expr.Channel, h: Double, alpha: Double? = null): Expr.Oklch =
+fun oklch(l: Double, c: Expr.Scalar, h: Double, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, Expr.Lit(l), c, Expr.Lit(h), alpha?.let(Expr::Lit))
 
-fun oklch(l: Double, c: Expr.Channel, h: Expr.Channel, alpha: Double? = null): Expr.Oklch =
+fun oklch(l: Double, c: Expr.Scalar, h: Expr.Scalar, alpha: Double? = null): Expr.Oklch =
   Expr.Oklch(null, Expr.Lit(l), c, h, alpha?.let(Expr::Lit))
 
 fun oklch(from: Expr.Var, l: Expr.Channel, c: Expr.Channel, h: Expr.Channel, alpha: Double? = null): Expr.Oklch =
@@ -152,9 +152,11 @@ private fun fmtInside(expr: Expr.Channel, channel: Char): String = when (expr) {
 
 private fun fmtOperand(e: Expr.Channel, parentOp: Expr.Op, channel: Char, rhs: Boolean = false): String {
   val s = fmtInside(e, channel)
-  val additive = e is Expr.Arith && (e.op == Expr.Op.Plus || e.op == Expr.Op.Minus)
-  val tight = parentOp == Expr.Op.Mult || parentOp == Expr.Op.Div || (rhs && parentOp == Expr.Op.Minus)
-  return if (additive && tight) "($s)" else s
+  val grouped = e is Expr.Arith && when (e.op) {
+    Expr.Op.Plus, Expr.Op.Minus -> parentOp == Expr.Op.Mult || parentOp == Expr.Op.Div || (rhs && parentOp == Expr.Op.Minus)
+    Expr.Op.Mult, Expr.Op.Div   -> rhs && parentOp == Expr.Op.Div
+  }
+  return if (grouped) "($s)" else s
 }
 
 private fun fmtChannel(expr: Expr.Channel, channel: Char): String = when (expr) {
