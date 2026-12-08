@@ -108,8 +108,8 @@ val Palette.t3CodeTheme: T3CodeTheme get() {
 }
 
 private fun tailwindRemap(vararg families: Pair<String, Expr.Var>): String = families
-  .flatMap { (name, v) -> (3..7).map { "  --color-$name-${it}00: ${absoluteOklchOf(v)};" } }
-  .joinToString("\n", prefix = ":root {\n", postfix = "\n}\n")
+    .flatMap { (name, v) -> (3..7).map { "  --color-$name-${it}00: ${absoluteOklchOf(v)};" } }
+    .joinToString("\n", prefix = ":root {\n", postfix = "\n}\n")
 
 @OptIn(ExperimentalSerializationApi::class)
 private val t3Json = Json {

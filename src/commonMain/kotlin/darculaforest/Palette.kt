@@ -164,9 +164,9 @@ class Palette(params: ThemeParams = ThemeParams()) {
 // ── Palette Utilities ───────────────────────────────────────────────
 
 tailrec fun oklchOf(expr: Expr): Oklch? = when (expr) {
-  is Oklch -> expr
-  is Var -> oklchOf(expr.value)
-  else -> null
+    is Oklch -> expr
+    is Var -> oklchOf(expr.value)
+    else -> null
 }
 
 /** Lowercase 6-char hex for a color Var. Errors if the var doesn't resolve to an Oklch. */
@@ -174,8 +174,9 @@ fun hexOf(v: Var) = hexOf(oklchOf(v) ?: error("'${v.name}' does not resolve to a
 
 /** `#rrggbb[aa]` for a color Var; [alpha] overrides the var's own alpha. */
 fun hex(v: Var, alpha: Double? = null) =
-    hexOf(alpha
-        ?.let { oklch(from = v, l = l, c = c, h = h, alpha = it) }
-        ?: oklchOf(v)
-        ?: error("'${v.name}' does not resolve to a color")
-    ).let { "#${it}" }
+    hexOf(
+        alpha
+            ?.let { oklch(from = v, l = l, c = c, h = h, alpha = it) }
+            ?: oklchOf(v)
+            ?: error("'${v.name}' does not resolve to a color"),
+    ).let { "#$it" }

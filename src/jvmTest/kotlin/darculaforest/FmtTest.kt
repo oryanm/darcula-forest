@@ -22,6 +22,8 @@ class FmtTest {
 
     @Test
     fun `hex2 is two lowercase hex digits`() {
-        assertEquals("00", hex2(0)); assertEquals("0a", hex2(10)); assertEquals("ff", hex2(255))
+        assertEquals("00", hex2(0))
+        assertEquals("0a", hex2(10))
+        assertEquals("ff", hex2(255))
     }
 }

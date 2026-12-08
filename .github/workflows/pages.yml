@@ -30,6 +30,9 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Lint
+        run: ./gradlew ktlintCheck --no-daemon
+
       - name: Build JS bundle
         run: ./gradlew jsBrowserProductionWebpack copyJsBundle --no-daemon
 

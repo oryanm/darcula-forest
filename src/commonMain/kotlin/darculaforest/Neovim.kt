@@ -181,7 +181,8 @@ private fun luaOpts(h: Hl) = buildList {
 }.joinToString(", ")
 
 fun Palette.generateNeovim(): String = buildString {
-    appendLine("""
+    appendLine(
+        """
         -- Darcula Forest
         vim.cmd.highlight('clear')
         if vim.fn.exists('syntax_on') == 1 then
@@ -194,13 +195,17 @@ fun Palette.generateNeovim(): String = buildString {
         local function hl(group, opts)
           vim.api.nvim_set_hl(0, group, opts)
         end
-    """.trimIndent())
+        """.trimIndent(),
+    )
     val width = nvimHighlights.filterIsInstance<Hl>().maxOf { it.group.length } + 3
-    for (entry in nvimHighlights) when (entry) {
-        is NvimSection -> {
-            appendLine()
-            appendLine("-- ── ${entry.title} ".padEnd(69, '─'))
+    for (entry in nvimHighlights) {
+        when (entry) {
+            is NvimSection -> {
+                appendLine()
+                appendLine("-- ── ${entry.title} ".padEnd(69, '─'))
+            }
+
+            is Hl -> appendLine("hl(${"'${entry.group}',".padEnd(width)} { ${luaOpts(entry)} })")
         }
-        is Hl -> appendLine("hl(${"'${entry.group}',".padEnd(width)} { ${luaOpts(entry)} })")
     }
 }.trimEnd()

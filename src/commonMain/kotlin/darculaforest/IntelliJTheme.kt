@@ -201,13 +201,7 @@ data class IntelliJTheme(
     }
 }
 
-
-
-
-
-
 // ── Theme construction ─────────────────────────────────────────────
-
 
 private fun ref(v: Expr.Var) = v.name
 

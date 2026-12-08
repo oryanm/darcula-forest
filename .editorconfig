@@ -1,0 +1,12 @@
+root = true
+
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+ktlint_code_style = intellij_idea
+# Column-aligned tables (Palette.kt, Zed.kt, ...) are intentional.
+ktlint_standard_no-multi-spaces = disabled
+ktlint_standard_parameter-list-spacing = disabled
+ktlint_standard_modifier-list-spacing = disabled
+max_line_length = off
+ktlint_standard_function-signature = disabled

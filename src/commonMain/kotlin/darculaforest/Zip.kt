@@ -111,9 +111,18 @@ internal fun crc32(data: ByteArray): Int {
 private class Writer(val buf: ByteArray) {
     var pos = 0
 
-    fun u16(v: Int) { buf[pos++] = v.toByte(); buf[pos++] = (v ushr 8).toByte() }
+    fun u16(v: Int) {
+        buf[pos++] = v.toByte()
+        buf[pos++] = (v ushr 8).toByte()
+    }
 
-    fun u32(v: Int) { u16(v); u16(v ushr 16) }
+    fun u32(v: Int) {
+        u16(v)
+        u16(v ushr 16)
+    }
 
-    fun bytes(b: ByteArray) { b.copyInto(buf, pos); pos += b.size }
+    fun bytes(b: ByteArray) {
+        b.copyInto(buf, pos)
+        pos += b.size
+    }
 }

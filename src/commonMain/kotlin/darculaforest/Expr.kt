@@ -46,7 +46,11 @@ sealed class Expr {
     data class Oklch(val from: Var?, val l: Expr, val c: Expr, val h: Expr, val alpha: Expr? = null) : Expr()
 
     enum class Op(val sym: String) {
-        Plus("+"), Minus("-"), Mult("*"), Div("/");
+        Plus("+"),
+        Minus("-"),
+        Mult("*"),
+        Div("/"),
+        ;
 
         fun apply(l: Double, r: Double): Double = when (this) {
             Plus  -> l + r
@@ -91,19 +95,22 @@ sealed class Expr {
     private fun addLit(d: Double): Expr {
         requireAddable()
         if (d == 0.0) return this
-        return if (d >= 0) Calc(this, Op.Plus, Lit(d))
-        else Calc(this, Op.Minus, Lit(-d))
+        return if (d >= 0) {
+            Calc(this, Op.Plus, Lit(d))
+        } else {
+            Calc(this, Op.Minus, Lit(-d))
+        }
     }
 }
 
 /** `0.5 - var(--x)`: a literal on the left of a scalar expression. */
 operator fun Double.minus(e: Expr): Expr {
-    require(e is Expr.Var && e.value !is Expr.Oklch || e is Expr.Calc) { "cannot subtract $e from a literal" }
+    require((e is Expr.Var && e.value !is Expr.Oklch) || e is Expr.Calc) { "cannot subtract $e from a literal" }
     return Expr.Calc(Expr.Lit(this), Expr.Op.Minus, e)
 }
 
 operator fun Double.plus(e: Expr): Expr {
-    require(e is Expr.Var && e.value !is Expr.Oklch || e is Expr.Calc) { "cannot add $e to a literal" }
+    require((e is Expr.Var && e.value !is Expr.Oklch) || e is Expr.Calc) { "cannot add $e to a literal" }
     return Expr.Calc(Expr.Lit(this), Expr.Op.Plus, e)
 }
 
@@ -205,15 +212,20 @@ private fun fmtAlpha(expr: Expr): String = when (expr) {
 /** Formats the value side of `--name: <value>;`. Dispatches on Expr type. */
 fun cssOf(expr: Expr): String = when (expr) {
     is Expr.Lit   -> fmtNum(expr.value, 3)
+
     is Expr.Var   -> "var(--${expr.name})"
+
     is Expr.Calc  -> "calc(${cssOf(expr.lhs)} ${expr.op.sym} ${cssOf(expr.rhs)})"
+
     is Expr.Max   -> "max(${cssOf(expr.a)}, ${cssOf(expr.b)})"
+
     is Expr.Oklch -> {
         val head = expr.from?.let { "from var(--${expr.from.name}) " } ?: ""
         val body = "${fmtL(expr.l)} ${fmtC(expr.c)} ${fmtH(expr.h)}"
         val tail = expr.alpha?.let { " / ${fmtAlpha(it)}" } ?: ""
         "oklch($head$body$tail)"
     }
+
     is Expr.Ident -> error("Ident not allowed at top level")
 }
 
@@ -300,7 +312,13 @@ fun hex2(v: Int): String {
     return v.toString(16).padStart(2, '0')
 }
 
-private val POW10 = LongArray(10).also { var p = 1L; for (i in it.indices) { it[i] = p; p *= 10 } }
+private val POW10 = LongArray(10).also {
+    var p = 1L
+    for (i in it.indices) {
+        it[i] = p
+        p *= 10
+    }
+}
 
 // ── Inverse: sRGB hex → oklch (for picking constants from reference hexes) ──
 

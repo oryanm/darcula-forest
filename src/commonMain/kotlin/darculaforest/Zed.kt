@@ -1,10 +1,10 @@
 package darculaforest
 
-import kotlin.js.JsName
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.js.JsName
 
 // ── Schema (Zed theme JSON v0.2.0) ──────────────────────────────────
 // Field ordering here drives JSON key ordering in the output.
