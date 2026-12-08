@@ -36,7 +36,7 @@ success = "#769f36"
 error = "#bd4238"
 warning = "#cbad00"
 added = "#769f36"
-deleted = "#8d908a"
+deleted = "#d76a5e"
 changed = "#3d94e0"
 conflicted = "#d76a5e"
 

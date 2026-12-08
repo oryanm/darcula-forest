@@ -560,7 +560,7 @@ private val Palette.tokenColors: List<VsCodeTokenColor> get() = listOf(
   token("Markup code", "markup.inline.raw", "markup.fenced_code.block", "markup.raw.block", fg = string),
   token("Markup list", "punctuation.definition.list", "markup.list punctuation.definition.list_item", fg = keyword),
   token("Markup inserted", "markup.inserted", fg = diffAddStripe),
-  token("Markup deleted", "markup.deleted", fg = diffDeleteStripe),
+  token("Markup deleted", "markup.deleted", fg = diffConflictStripe),
   token("Markup changed", "markup.changed", fg = diffChangeStripe),
 
   token("Invalid", "invalid", "invalid.illegal", fg = error),

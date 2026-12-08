@@ -40,7 +40,7 @@ fun Palette.generateStarship() = $$"""
     error = "$${hex(error)}"
     warning = "$${hex(todo)}"
     added = "$${hex(diffAddStripe)}"
-    deleted = "$${hex(diffDeleteStripe)}"
+    deleted = "$${hex(diffConflictStripe)}"
     changed = "$${hex(diffChangeStripe)}"
     conflicted = "$${hex(diffConflictStripe)}"
 

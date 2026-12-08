@@ -49,7 +49,7 @@ fun Palette.generateDelta() = """
         line-numbers-right-format = "{np:>4} │ "
         line-numbers-left-style = "${hex(lineNumber)}"
         line-numbers-right-style = "${hex(lineNumber)}"
-        line-numbers-minus-style = "${hex(diffDeleteStripe)}"
+        line-numbers-minus-style = "${hex(diffConflictStripe)}"
         line-numbers-plus-style = "${hex(diffAddStripe)}"
         line-numbers-zero-style = "${hex(lineNumber)}"
 
