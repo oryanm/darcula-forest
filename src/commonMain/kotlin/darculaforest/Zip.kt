@@ -79,15 +79,17 @@ private const val METHOD_STORED = 0
 private const val DOS_DATE = (0 shl 9) or (1 shl 5) or 1
 private const val DOS_TIME = 0
 
-private val CRC_TABLE: IntArray = IntArray(256) { n ->
-  var c = n
-  repeat(8) { c = if (c and 1 != 0) 0xEDB88320.toInt() xor (c ushr 1) else c ushr 1 }
+@OptIn(ExperimentalUnsignedTypes::class)
+private val CRC_TABLE = UIntArray(256) { n ->
+  var c = n.toUInt()
+  repeat(8) { c = if (c and 1u != 0u) 0xEDB88320u xor (c shr 1) else c shr 1 }
   c
 }
 
-internal fun crc32(data: ByteArray): Int {
-  var c = -1
-  for (b in data) c = CRC_TABLE[(c xor b.toInt()) and 0xFF] xor (c ushr 8)
+@OptIn(ExperimentalUnsignedTypes::class)
+internal fun crc32(data: ByteArray): UInt {
+  var c = UInt.MAX_VALUE
+  for (b in data) c = CRC_TABLE[((c xor b.toUInt()) and 0xFFu).toInt()] xor (c shr 8)
   return c.inv()
 }
 
@@ -98,6 +100,8 @@ private class Writer(val buf: ByteArray) {
     buf[pos++] = v.toByte()
     buf[pos++] = (v ushr 8).toByte()
   }
+
+  fun u32(v: UInt) = u32(v.toInt())
 
   fun u32(v: Int) {
     u16(v)

@@ -35,7 +35,7 @@ class ZipTest {
       files.map { it.bytes }
     for (input in inputs) {
       val expected = CRC32().apply { update(input) }.value
-      assertEquals(expected, crc32(input).toLong() and 0xFFFFFFFFL, "crc of ${input.size} bytes")
+      assertEquals(expected, crc32(input).toLong(), "crc of ${input.size} bytes")
     }
   }
 }
