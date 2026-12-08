@@ -77,6 +77,7 @@
   .preset:hover { transform: scale(1.15); }
   .preset[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--fg); }
   .knobs { display: flex; flex-direction: column; gap: 14px; }
+  .knobs:not(.ready) { visibility: hidden; }
   .knob-head {
     display: flex;
     justify-content: space-between;
@@ -660,30 +661,30 @@
     <div>
       <div class="knob-head">
         <label for="hue-slider" title="OKLCH hue of the main family (60% of the scheme): keywords, backgrounds, foreground">Hue</label>
-        <output id="hue-value" for="hue-slider">128°</output>
+        <output id="hue-value" for="hue-slider"></output>
       </div>
-      <input id="hue-slider" class="hue-slider" type="range" min="0" max="360" value="128" aria-valuetext="128°" oninput="setParams({ h: this.value })">
+      <input id="hue-slider" class="hue-slider" type="range" min="0" max="360" oninput="setParams({ h: this.value })">
     </div>
     <div>
       <div class="knob-head">
         <label for="comp-slider" title="Angle of the two analogous complementaries on either side of the main hue (30%): strings at −offset, numbers at +offset">Complementaries</label>
-        <output id="comp-offset-value" for="comp-slider">±30°</output>
+        <output id="comp-offset-value" for="comp-slider"></output>
       </div>
-      <input id="comp-slider" type="range" min="0" max="180" value="30" aria-valuetext="±30°" oninput="setParams({ o: this.value })">
+      <input id="comp-slider" type="range" min="0" max="180" oninput="setParams({ o: this.value })">
     </div>
     <div>
       <div class="knob-head">
         <label for="chroma-slider" title="Base OKLCH chroma every syntax color is derived from; higher values clip sooner (marked * in the palette)">Chroma</label>
-        <output id="base-chroma-value" for="chroma-slider">0.110</output>
+        <output id="base-chroma-value" for="chroma-slider"></output>
       </div>
-      <input id="chroma-slider" type="range" min="0" max="0.2" step="0.005" value="0.11" aria-valuetext="0.110" oninput="setParams({ c: this.value })">
+      <input id="chroma-slider" type="range" min="0" max="0.2" step="0.005" oninput="setParams({ c: this.value })">
     </div>
     <div>
       <div class="knob-head">
         <label for="contrast-slider" title="Lightness gap between editor background and foreground, centered on L=0.5: bg = 0.5 − contrast/2, fg = bg + contrast">Contrast</label>
-        <output id="contrast-value" for="contrast-slider">0.50</output>
+        <output id="contrast-value" for="contrast-slider"></output>
       </div>
-      <input id="contrast-slider" type="range" min="0.4" max="0.8" step="0.01" value="0.5" aria-valuetext="0.50" oninput="setParams({ k: this.value })">
+      <input id="contrast-slider" type="range" min="0.4" max="0.8" step="0.01" oninput="setParams({ k: this.value })">
     </div>
   </div>
 
@@ -1282,7 +1283,7 @@
 
 </main>
 
-<script src="darcula-forest.js"></script>
+<script src="darcula-forest.js" defer></script>
 <script>
   {
     const strip = document.querySelector(".code-samples");
@@ -1425,7 +1426,8 @@
     c: { slider: "chroma-slider",   readout: "base-chroma-value", cssVar: "--base-chroma", text: v => Number(v).toFixed(3) },
     k: { slider: "contrast-slider", readout: "contrast-value",    cssVar: "--contrast",    text: v => Number(v).toFixed(2) },
   };
-  const DEFAULTS = Object.fromEntries(Object.entries(KNOBS).map(([k, knob]) => [k, document.getElementById(knob.slider).getAttribute("value")]));
+  const rootStyle = getComputedStyle(document.documentElement);
+  const DEFAULTS = Object.fromEntries(Object.entries(KNOBS).map(([k, knob]) => [k, rootStyle.getPropertyValue(knob.cssVar).trim()]));
 
   function setParams(params) {
     for (const [k, value] of Object.entries(params)) {
@@ -1457,13 +1459,12 @@
 
     const RIM = 0.92;
 
-    function readVar(name, fallback) {
-      const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
-      return isNaN(v) ? fallback : v;
+    function readVar(name) {
+      return parseFloat(rootStyle.getPropertyValue(name));
     }
     function chromaRatio() {
-      const max = readVar("--wheel-max-chroma", 0.2);
-      const c = readVar("--base-chroma", 0.11);
+      const max = readVar("--wheel-max-chroma");
+      const c = readVar("--base-chroma");
       return Math.min(1, c / max) * (RIM / 2);
     }
     function placeAt(elem, hueDeg, ratio) {
@@ -1476,8 +1477,8 @@
     }
     function normHue(h) { return ((Math.round(h) % 360) + 360) % 360; }
     function refresh() {
-      const m = readVar("--main-hue", 128);
-      const o = readVar("--comp-offset", 30);
+      const m = readVar("--main-hue");
+      const o = readVar("--comp-offset");
       const r = chromaRatio();
       placeAt(handles.main, m, r);
       placeAt(handles.comp1, m - o, r);
@@ -1540,10 +1541,10 @@
       const angle = angleFromEvent(e);
       if (dragging === "main") {
         const maxR = wheel.offsetWidth * (RIM / 2);
-        const max = readVar("--wheel-max-chroma", 0.2);
+        const max = readVar("--wheel-max-chroma");
         setParams({ h: Math.round(angle), c: Math.min(1, distFromEvent(e) / maxR) * max });
       } else {
-        const m = readVar("--main-hue", 128);
+        const m = readVar("--main-hue");
         setParams({ o: Math.round(Math.min(180, angDist(angle, m))) });
       }
       refresh();
@@ -1579,10 +1580,10 @@
       if (hash !== location.hash) history.replaceState(null, "", location.pathname + location.search + hash);
     }, 150);
   }
-  // Browsers also restore <input> values across
-  // reloads / bfcache, so we always re-apply explicitly on load and pageshow.
   applyParams(paramsFromHash());
-  window.addEventListener("pageshow", () => applyParams(paramsFromHash()));
+  document.querySelector(".knobs").classList.add("ready");
+  // A history load restores the sliders after this script runs.
+  window.addEventListener("pageshow", () => setParams(currentParams()));
   window.addEventListener("hashchange", () => applyParams(paramsFromHash()));
 
   const copyLink = document.getElementById("copy-link");
@@ -1612,9 +1613,13 @@
     URL.revokeObjectURL(url);
   }
 
+  function missingBundleMessage() {
+    return document.readyState === "complete" ? "darcula-forest.js not loaded (run ./gradlew copyJsBundle)" : "darcula-forest.js is still loading, try again in a moment";
+  }
+
   function downloadFile(link) {
     const api = window["darcula-forest"]?.darculaforest;
-    if (!api) { alert("darcula-forest.js not loaded (run ./gradlew copyJsBundle)"); return; }
+    if (!api) { alert(missingBundleMessage()); return; }
     const p = currentParams();
     const text = api.generateFile(link.dataset.file, p.h, p.o, p.c, p.k);
     if (text == null) { alert("Unknown file: " + link.dataset.file); return; }
@@ -1629,7 +1634,7 @@
     try {
       const params = currentParams();
       const api = window["darcula-forest"]?.darculaforest;
-      if (!api) throw new Error("darcula-forest.js not loaded (run ./gradlew copyJsBundle)");
+      if (!api) throw new Error(missingBundleMessage());
       const bytes = api.generateZip(params.h, params.o, params.c, params.k);
       saveBlob(new Blob([bytes], { type: "application/zip" }), "darcula-forest.zip");
     } catch (err) {
